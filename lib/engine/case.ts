@@ -27,7 +27,7 @@ const E_STEPS = 140;
 const E_ROUND = 0.000005;
 
 function optimalDeltaAt(c: CaseInputs, e: number): number {
-  let best = M.DELTAS[0];
+  let best: number = M.DELTAS[0];
   let bestVal = -Infinity;
   for (const d of M.DELTAS) {
     const v = M.scenarioValue(c, d, e);
@@ -72,7 +72,7 @@ function drawBase(rng: Rng): CaseInputs {
   const subPrice = roundTo(randIn(rng, 12, 26), 1);
   const depositBalance = roundTo(randIn(rng, 4000, 11000), 100);
   const floatYield = roundTo(randIn(rng, 0.04, 0.052), 0.0005);
-  const interestPaid = roundTo(randIn(rng, 0, floatYield - 0.022), 0.0005);
+  const interestPaid = roundTo(randIn(rng, 0.005, floatYield - 0.022), 0.0005);
   const cardSpend = roundTo(randIn(rng, 1200, 3000), 50);
   const interchangeRate = roundTo(randIn(rng, 0.0095, 0.013), 0.0001);
   const baseChurn = roundTo(randIn(rng, 0.02, 0.034), 0.001);
@@ -96,6 +96,7 @@ function drawBase(rng: Rng): CaseInputs {
     grossAdds,
     elasticity: 0,
     monthlyDiscount,
+    implementationCost: 0,
     flawType,
     fixedOpex: 0,
   };
@@ -111,6 +112,11 @@ function draw(rng: Rng): CaseInputs | null {
   const e = pickElasticity(base);
   if (e == null) return null;
   base.elasticity = e;
+  // One-time rollout cost, sized against the uplift of the optimal Δ over status
+  // quo so the net-of-cost call is a genuine judgment (sometimes not worth it).
+  const optDelta = M.optimalDelta(base);
+  const grossUplift = M.scenarioValue(base, optDelta) - M.scenarioValue(base, 0);
+  base.implementationCost = Math.max(50000, roundTo(grossUplift * randIn(rng, 0.45, 1.35), 25000));
   return base;
 }
 
@@ -142,7 +148,6 @@ function isValid(c: CaseInputs): boolean {
   for (let i = 1; i <= peak; i++) if (vals[i] <= vals[i - 1]) return false;
   for (let i = peak + 1; i < vals.length; i++) if (vals[i] >= vals[i - 1]) return false;
 
-  if (M.elasticityThreshold(c) == null) return false;
   return true;
 }
 
@@ -167,7 +172,6 @@ export function validateReason(c: CaseInputs): string {
   const peak = vals.indexOf(sorted[0]);
   for (let i = 1; i <= peak; i++) if (vals[i] <= vals[i - 1]) return "unimodal";
   for (let i = peak + 1; i < vals.length; i++) if (vals[i] >= vals[i - 1]) return "unimodal";
-  if (M.elasticityThreshold(c) == null) return "threshold";
   return "ok";
 }
 

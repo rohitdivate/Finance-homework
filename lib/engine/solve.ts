@@ -78,7 +78,8 @@ export function solve(c: CaseInputs): Solution {
     optimalDelta: dStar,
     optimalValue: valAt(dStar),
     naiveCost: valAt(dStar) - valAt(10),
-    elasticityThreshold: M.elasticityThreshold(c)!,
+    statusQuoValue: valAt(0),
+    netUplift: valAt(dStar) - valAt(0) - c.implementationCost,
     flaw: buildFlaw(c),
     scenarioTable: table,
   };
