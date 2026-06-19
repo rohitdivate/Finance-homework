@@ -1,8 +1,8 @@
 import { Container, Button, Card, Badge, SectionLabel, SiteHeader, SiteFooter } from "@/components/site";
 import { PARTS, EXAM_DURATION_MIN } from "@/lib/exam";
-import Link from "next/link";
 
 export default function Home() {
+  const accommodationEmail = process.env.NEXT_PUBLIC_ACCOMMODATION_EMAIL ?? "careers@meridian.example";
   return (
     <>
       <SiteHeader />
@@ -44,7 +44,7 @@ export default function Home() {
             {[
               {
                 t: "Your numbers are yours",
-                d: "Every candidate gets a uniquely seeded dataset. There is no shared answer key to pass around — and an AI given a screenshot has no edge, because we grade your reasoning against your own figures.",
+                d: "Every candidate gets a uniquely seeded dataset, so there's no shared answer key to pass around. We grade the reasoning behind your own figures and you show your work — so a chatbot can't take it for you.",
               },
               {
                 t: "You build it here",
@@ -107,11 +107,11 @@ export default function Home() {
               </Button>
             </div>
             <p className="mt-6 text-xs text-muted">
-              Need an accommodation? We provide accessible alternatives — just{" "}
-              <Link className="underline hover:text-ink" href="/apply">
-                tell us when you apply
-              </Link>
-              .
+              Need an accommodation? We provide accessible alternatives —{" "}
+              <a className="underline hover:text-ink" href={`mailto:${accommodationEmail}`}>
+                email us
+              </a>{" "}
+              and we&apos;ll arrange it.
             </p>
           </Card>
         </Container>

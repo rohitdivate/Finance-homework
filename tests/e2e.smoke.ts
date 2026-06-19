@@ -49,7 +49,7 @@ describe("e2e candidate flow", () => {
       optimalDelta: sol.optimalDelta,
       optimalValue: sol.optimalValue,
       naiveCost: sol.naiveCost,
-      elasticityThreshold: sol.elasticityThreshold,
+      netUplift: sol.netUplift,
       flawChoice: sol.flaw.correctIndex,
       flawCorrected: sol.flaw.correctedValue,
     };

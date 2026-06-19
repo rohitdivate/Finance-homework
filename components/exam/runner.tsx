@@ -41,7 +41,7 @@ export default function ExamRunner({
   const [judgment, setJudgment] = useState(initialJudgment ?? "");
   const [remaining, setRemaining] = useState(initialRemainingMs);
   const [submitting, setSubmitting] = useState(false);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
   const startedClient = useRef(0);
   const { state: proctor, pasteNotice, enterFullscreen } = useProctor(phase === "exam");
@@ -92,7 +92,7 @@ export default function ExamRunner({
         });
         setSaveState("saved");
       } catch {
-        setSaveState("idle");
+        setSaveState("error");
       }
     },
     [buildPayload],
@@ -185,15 +185,29 @@ export default function ExamRunner({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <Logo />
           <div className="flex items-center gap-4">
-            <span className="text-xs font-mono text-muted hidden sm:inline">
-              {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : ""}
+            <span
+              className={cn(
+                "text-xs font-mono",
+                saveState === "error" ? "text-warn" : "text-muted",
+              )}
+              aria-live="polite"
+            >
+              {saveState === "saving"
+                ? "Saving…"
+                : saveState === "saved"
+                  ? "All changes saved"
+                  : saveState === "error"
+                    ? "Couldn’t save — retrying"
+                    : ""}
             </span>
             <div
+              role="timer"
+              aria-live="polite"
               className={cn(
                 "font-mono tnum text-sm px-3 py-1 rounded-md border",
                 low ? "border-warn/40 text-warn" : "border-line text-ink-soft",
               )}
-              aria-label="time remaining"
+              aria-label={`Time remaining: ${mins} minutes`}
             >
               {String(mins).padStart(2, "0")}:{String(secs).padStart(2, "0")}
             </div>
@@ -217,11 +231,11 @@ export default function ExamRunner({
       </header>
 
       {!proctor.isFullscreen && (
-        <div className="bg-warn/12 border-b border-warn/25 text-sm">
+        <div className="bg-surface-2 border-b border-line text-sm">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
-            <span className="text-warn">You&apos;re not in fullscreen — re-entering helps you focus. This is fine.</span>
-            <button onClick={enterFullscreen} className="text-warn underline shrink-0">
-              Re-enter fullscreen
+            <span className="text-ink-soft">Fullscreen helps you focus — optional, and your progress is safe either way.</span>
+            <button onClick={enterFullscreen} className="text-accent underline shrink-0">
+              Enter fullscreen
             </button>
           </div>
         </div>
@@ -247,6 +261,7 @@ export default function ExamRunner({
                 value={judgment}
                 onChange={(e) => setJudgment(e.target.value)}
                 rows={9}
+                aria-label="Your written argument defending the pricing recommendation"
                 placeholder="Make your case in a few sentences, citing your own numbers…"
                 className="w-full rounded-[14px] border border-line-strong bg-surface p-4 text-sm leading-relaxed outline-none focus:border-accent"
               />
@@ -271,7 +286,23 @@ export default function ExamRunner({
               </div>
             ) : (
               <>
-                {part.id === 3 && <ScenarioModeler vars={vars} />}
+                {part.id === 3 && (
+                  <ScenarioModeler
+                    vars={vars}
+                    contribAnswer={valuesOf().contribution ?? null}
+                    delta={Number(formulas.scenarioDelta ?? "0") || 0}
+                    churnF={formulas.scenarioChurn ?? ""}
+                    contribF={formulas.scenarioContrib ?? ""}
+                    onChange={(patch) =>
+                      setFormulas((m) => ({
+                        ...m,
+                        ...(patch.delta !== undefined ? { scenarioDelta: String(patch.delta) } : {}),
+                        ...(patch.churnF !== undefined ? { scenarioChurn: patch.churnF } : {}),
+                        ...(patch.contribF !== undefined ? { scenarioContrib: patch.contribF } : {}),
+                      }))
+                    }
+                  />
+                )}
                 <div className="grid sm:grid-cols-2 gap-x-6 gap-y-5">
                   {part.cells.map((def) => (
                     <div key={def.key} className={def.bonus ? "sm:col-span-2" : ""}>
@@ -307,7 +338,15 @@ export default function ExamRunner({
             ) : (
               <Button
                 onClick={() => {
-                  if (confirm("Submit your assessment? You won't be able to edit afterward.")) submit();
+                  const vals = valuesOf();
+                  const required = PARTS.flatMap((p) => p.cells)
+                    .filter((cd) => !cd.bonus)
+                    .map((cd) => cd.key);
+                  const missing = required.filter((k) => vals[k] == null).length;
+                  const msg = missing
+                    ? `You have ${missing} unanswered cell${missing > 1 ? "s" : ""}. Submit anyway? You won't be able to edit afterward.`
+                    : "Submit your assessment? You won't be able to edit afterward.";
+                  if (confirm(msg)) submit();
                 }}
                 disabled={submitting}
               >
@@ -327,6 +366,7 @@ export default function ExamRunner({
               value={scratch}
               onChange={(e) => setScratch(e.target.value)}
               rows={5}
+              aria-label="Scratchpad for notes and working"
               placeholder="Notes & working…"
               className="w-full rounded-[var(--radius)] border border-line-strong bg-surface p-2 text-sm outline-none focus:border-accent"
             />
@@ -354,7 +394,7 @@ function renderIntro(text: string) {
 function Preflight({ onStart }: { onStart: () => void }) {
   const [isDesktop] = useState(() => (typeof window === "undefined" ? true : window.innerWidth >= 900));
   return (
-    <div className="min-h-screen bg-paper flex items-center justify-center px-5 py-12">
+    <div className="theme-dark min-h-screen bg-paper text-ink flex items-center justify-center px-5 py-12">
       <div className="max-w-lg w-full rise">
         <Logo />
         <h1 className="font-display text-3xl mt-6">Readiness check</h1>

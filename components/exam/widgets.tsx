@@ -160,6 +160,7 @@ export function Calculator({ vars }: { vars: Vars }) {
         <input
           value={expr}
           onChange={(e) => setExpr(e.target.value)}
+          aria-label="Calculator expression"
           placeholder="e.g. spend * icRate"
           className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-surface px-3 font-mono tnum text-sm outline-none focus:border-accent"
         />
@@ -184,12 +185,26 @@ export function Calculator({ vars }: { vars: Vars }) {
 /** Part-3 roll-forward worksheet. Uses the candidate's scenario churn and
  * contribution (which they must derive) and propagates the standard
  * recurrence over 24 months, surfacing the discounted total. */
-export function ScenarioModeler({ vars }: { vars: Vars }) {
-  const [delta, setDelta] = useState(0);
-  const [churnF, setChurnF] = useState("");
-  const [contribF, setContribF] = useState("");
+export function ScenarioModeler({
+  vars,
+  contribAnswer,
+  delta,
+  churnF,
+  contribF,
+  onChange,
+}: {
+  vars: Vars;
+  contribAnswer: number | null;
+  delta: number;
+  churnF: string;
+  contribF: string;
+  onChange: (patch: { delta?: number; churnF?: string; contribF?: string }) => void;
+}) {
+  const setDelta = (d: number) => onChange({ delta: d });
+  const setChurnF = (v: string) => onChange({ churnF: v });
+  const setContribF = (v: string) => onChange({ contribF: v });
 
-  const evVars = { ...vars, delta };
+  const evVars = { ...vars, delta, contrib: contribAnswer ?? NaN };
   const churn = churnF.trim() ? tryEval(churnF, evVars) : null;
   const contrib = contribF.trim() ? tryEval(contribF, evVars) : null;
 
@@ -215,6 +230,9 @@ export function ScenarioModeler({ vars }: { vars: Vars }) {
           {[0, 2, 4, 6, 8, 10].map((d) => (
             <button
               key={d}
+              type="button"
+              aria-pressed={delta === d}
+              aria-label={`Set price increase to $${d}`}
               onClick={() => setDelta(d)}
               className={cn(
                 "h-8 w-10 rounded-md border text-sm font-mono tnum transition-colors",
@@ -227,9 +245,11 @@ export function ScenarioModeler({ vars }: { vars: Vars }) {
         </div>
       </div>
       <p className="text-xs text-muted mt-2">
-        Enter the scenario&apos;s monthly churn and per-account contribution for the selected Δ (use{" "}
-        <code className="font-mono text-accent">delta</code>). The worksheet projects 24 months and discounts the
-        stream. Test each Δ to find the optimum.
+        Enter the scenario&apos;s monthly churn and per-account contribution for the selected Δ. Two extra variables are
+        available here: <code className="font-mono text-accent">delta</code> (= the Δ you select above) and{" "}
+        <code className="font-mono text-accent">contrib</code> (= your Part&nbsp;1 contribution / account). The worksheet
+        projects 24 months and discounts the stream — test each Δ to find the optimum, then read off the totals you need
+        (incl. Δ=$0 for the net-uplift question).
       </p>
 
       <div className="grid sm:grid-cols-2 gap-3 mt-3">
@@ -250,7 +270,7 @@ export function ScenarioModeler({ vars }: { vars: Vars }) {
           <input
             value={contribF}
             onChange={(e) => setContribF(e.target.value)}
-            placeholder="= your Part 1 contribution + delta"
+            placeholder="=contrib + delta"
             className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-surface px-3 font-mono tnum text-sm outline-none focus:border-accent"
           />
           <div className="h-4 text-xs font-mono tnum text-accent mt-0.5">

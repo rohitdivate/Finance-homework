@@ -115,7 +115,7 @@ describe("grading", () => {
         optimalDelta: sol.optimalDelta,
         optimalValue: sol.optimalValue,
         naiveCost: sol.naiveCost,
-        elasticityThreshold: sol.elasticityThreshold,
+        netUplift: sol.netUplift,
         flawChoice: sol.flaw.correctIndex,
         flawCorrected: sol.flaw.correctedValue,
       };
@@ -143,7 +143,7 @@ describe("grading", () => {
       optimalDelta: sol.optimalDelta,
       optimalValue: Math.round(sol.optimalValue),
       naiveCost: Math.round(sol.naiveCost),
-      elasticityThreshold: r2(sol.elasticityThreshold * 10000) / 10000,
+      netUplift: Math.round(sol.netUplift),
       flawChoice: sol.flaw.correctIndex,
       flawCorrected: r2(sol.flaw.correctedValue),
     };

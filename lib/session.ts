@@ -40,9 +40,11 @@ export async function readCandidateSession(): Promise<CandidateSession | null> {
   return { submissionId: val.slice(0, idx), token: val.slice(idx + 1) };
 }
 
+const ADMIN_TTL_MS = 60 * 60 * 12 * 1000;
+
 export async function setAdminCookie() {
   const jar = await cookies();
-  jar.set(ADMIN_COOKIE, sign(`admin:${Date.now()}`), {
+  jar.set(ADMIN_COOKIE, sign(`admin:${Date.now() + ADMIN_TTL_MS}`), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
@@ -58,5 +60,8 @@ export async function clearAdminCookie() {
 
 export function isAdminCookieValid(raw: string | undefined): boolean {
   if (!raw) return false;
-  return unsign(raw)?.startsWith("admin:") ?? false;
+  const val = unsign(raw);
+  if (!val || !val.startsWith("admin:")) return false;
+  const expiry = Number(val.slice("admin:".length));
+  return Number.isFinite(expiry) && Date.now() < expiry;
 }

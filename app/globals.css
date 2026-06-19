@@ -5,12 +5,13 @@
    deep ink-green for the exam. Numbers always tabular mono.
 ---------------------------------------------------------------------------- */
 :root {
+  color-scheme: light;
   --paper: #f7f6f3;
   --surface: #ffffff;
   --surface-2: #f1efe9;
   --ink: #16130d;
   --ink-soft: #45413a;
-  --muted: #7a766c;
+  --muted: #6b675d;
   --line: #e4e0d6;
   --line-strong: #d4cfc2;
   --accent: #0e7c5a;
@@ -23,12 +24,13 @@
 }
 
 .theme-dark {
+  color-scheme: dark;
   --paper: #0d1310;
   --surface: #131b17;
   --surface-2: #18211c;
   --ink: #eceae3;
   --ink-soft: #c4c8c0;
-  --muted: #8a948c;
+  --muted: #9aa49b;
   --line: #26302a;
   --line-strong: #33403a;
   --accent: #3dbb8e;

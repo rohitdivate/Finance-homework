@@ -44,7 +44,7 @@ export function buildCellSpecs(c: CaseInputs): CellSpec[] {
     { key: "optimalDelta", expected: s.optimalDelta, weight: 16, mode: "exact", part: 3 },
     { key: "optimalValue", expected: s.optimalValue, weight: 12, mode: "tol", relTol: 0.02, absTol: 1000, part: 3 },
     { key: "naiveCost", expected: s.naiveCost, weight: 12, mode: "tol", relTol: 0.04, absTol: 1000, part: 3 },
-    { key: "elasticityThreshold", expected: s.elasticityThreshold, weight: 10, mode: "tol", relTol: 0.08, absTol: 0.00005, part: 3, bonus: true },
+    { key: "netUplift", expected: s.netUplift, weight: 10, mode: "tol", relTol: 0.03, absTol: 1500, part: 3, bonus: true },
     // Part 4 — spot & quantify the flaw (20)
     { key: "flawChoice", expected: s.flaw.correctIndex, weight: 8, mode: "exact", part: 4 },
     { key: "flawCorrected", expected: s.flaw.correctedValue, weight: 12, mode: "tol", relTol: 0.02, absTol: 0.05, part: 4 },

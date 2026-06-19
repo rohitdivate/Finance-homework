@@ -63,6 +63,12 @@ export function buildClientCase(c: CaseInputs): ClientCase {
       display: c.elasticity.toFixed(6),
       note: "added monthly churn = elasticity × Δ²",
     },
+    {
+      key: "rolloutCost",
+      label: "One-time price-change rollout cost",
+      value: c.implementationCost,
+      display: fmtUSD(c.implementationCost, 0),
+    },
   ];
   const vars: Record<string, number> = {};
   for (const i of inputs) vars[i.key] = i.value;
@@ -79,8 +85,8 @@ export const PARTS: PartDef[] = [
     intro:
       "Build Meridian's per-account monthly economics. Net float income is earned on deposits at the float yield, **net of interest paid to customers**: balance × (float yield − interest paid) ÷ 12. Contribution is total revenue per account less the variable cost to serve. Break-even is the number of active accounts whose contribution covers fixed operating cost.",
     cells: [
-      { key: "interchange", label: "Interchange revenue / account / month", unit: "$", kind: "currency" },
       { key: "netFloat", label: "Net float income / account / month", unit: "$", kind: "currency" },
+      { key: "interchange", label: "Interchange revenue / account / month", unit: "$", kind: "currency" },
       { key: "grossRev", label: "Total revenue / account / month", unit: "$", kind: "currency" },
       { key: "contribution", label: "Contribution / account / month", unit: "$", kind: "currency" },
       { key: "breakEven", label: "Break-even active accounts", unit: "accounts", kind: "currency0" },
@@ -105,7 +111,7 @@ export const PARTS: PartDef[] = [
     title: "The pricing decision",
     estMinutes: 50,
     intro:
-      "Meridian may raise the subscription price by Δ ∈ {$0, $2, $4, $6, $8, $10}. Higher price lifts contribution by exactly Δ per account, but **price resistance is convex**: monthly churn rises to base + elasticity × Δ². Project the account base forward for **24 months** using accountsₜ = accountsₜ₋₁ × (1 − churn) + gross adds, and value the stream as the **discounted** cumulative contribution Σ (accountsₜ × contributionΔ) ÷ (1 + discount)ᵗ for t = 1…24. Choose the Δ that maximizes it. Then quantify the value destroyed by naively picking Δ=$10 instead. (Stretch) Find the elasticity at which the optimum would drop to the next-lower Δ.",
+      "Meridian may raise the subscription price by Δ ∈ {$0, $2, $4, $6, $8, $10}. Higher price lifts contribution by exactly Δ per account, but **price resistance is convex**: monthly churn becomes base + elasticity × Δ². Project the account base forward for **24 months** using accountsₜ = accountsₜ₋₁ × (1 − churn) + gross adds (t = 1…24), and value the stream as the **discounted** cumulative contribution Σ (accountsₜ × contributionΔ) ÷ (1 + discount)ᵗ. Choose the Δ that maximizes it. Then compute **the difference between your optimal Δ's discounted 24-month contribution and the value at Δ=$10** (the cost of the naive max-price call). (Stretch) The change carries a **one-time rollout cost**; report the **net value of moving to your optimal Δ versus status quo (Δ=$0), after that cost** — and consider whether it's even worth doing.",
     cells: [
       {
         key: "optimalDelta",
@@ -115,8 +121,8 @@ export const PARTS: PartDef[] = [
         options: DELTA_OPTIONS.map((d) => ({ value: d, label: `$${d}` })),
       },
       { key: "optimalValue", label: "Discounted 24-mo contribution at optimum", unit: "$", kind: "currency0" },
-      { key: "naiveCost", label: "Value destroyed by choosing Δ=$10", unit: "$", kind: "currency0" },
-      { key: "elasticityThreshold", label: "Elasticity that drops the optimum one notch", unit: "", kind: "number", bonus: true },
+      { key: "naiveCost", label: "Optimum minus the value at Δ=$10", unit: "$", kind: "currency0" },
+      { key: "netUplift", label: "Net value of optimal Δ vs status quo, after rollout cost", unit: "$", kind: "currency0", bonus: true },
     ],
   },
   {

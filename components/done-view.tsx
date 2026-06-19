@@ -26,9 +26,22 @@ export default function DoneView({
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  function linkedinOk(v: string): boolean {
+    try {
+      const u = new URL(v);
+      return u.protocol === "https:" && /(^|\.)linkedin\.com$/i.test(u.hostname);
+    } catch {
+      return false;
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!linkedinOk(linkedin)) {
+      setError("Please enter a valid https://linkedin.com/in/… profile URL.");
+      return;
+    }
     if (!file) {
       setError("Please attach your resume (PDF or DOCX).");
       return;
@@ -68,6 +81,8 @@ export default function DoneView({
               </label>
               <input
                 id="li"
+                type="url"
+                required
                 value={linkedin}
                 onChange={(e) => setLinkedin(e.target.value)}
                 placeholder="https://linkedin.com/in/you"

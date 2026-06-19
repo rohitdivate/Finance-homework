@@ -18,7 +18,7 @@ export async function GET() {
 
   const header = [
     "name", "email", "linkedin", "source", "score", "bonus", "percentile",
-    "p1", "p2", "p3", "p4", "minutes", "blurCount", "pasteBlocked", "submittedAt",
+    "p1", "p2", "p3", "p4", "minutes", "blurCount", "pasteBlocked", "submittedAt", "judgment",
   ];
   const rows = subs.map((s) => {
     const parts = (s.subScores as Record<string, number>) ?? {};
@@ -28,7 +28,7 @@ export async function GET() {
       s.autoScore, s.bonusScore, s.percentile,
       parts.p1, parts.p2, parts.p3, parts.p4,
       flags.serverElapsedMin, flags.blurCount, flags.pasteBlocked,
-      s.submittedAt?.toISOString(),
+      s.submittedAt?.toISOString(), s.judgmentText,
     ].map(csvCell).join(",");
   });
 
