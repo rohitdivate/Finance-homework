@@ -16,3 +16,8 @@ export function fmtNum(n: number, dp = 0): string {
 export function fmtPct(n: number, dp = 2): string {
   return `${(n * 100).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp })}%`;
 }
+
+/** Milliseconds until a future date, floored at 0. */
+export function msUntil(d: Date): number {
+  return Math.max(0, d.getTime() - Date.now());
+}

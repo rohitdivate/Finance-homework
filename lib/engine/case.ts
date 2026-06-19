@@ -27,7 +27,7 @@ const E_STEPS = 140;
 const E_ROUND = 0.000005;
 
 function optimalDeltaAt(c: CaseInputs, e: number): number {
-  let best = M.DELTAS[0];
+  let best: number = M.DELTAS[0];
   let bestVal = -Infinity;
   for (const d of M.DELTAS) {
     const v = M.scenarioValue(c, d, e);

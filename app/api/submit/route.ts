@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { submitSchema } from "@/lib/validation";
 import { loadSubmission } from "@/lib/auth-helpers";
@@ -60,14 +61,14 @@ export async function POST(req: Request) {
     data: {
       status: "SUBMITTED",
       submittedAt,
-      answers: { cells, formulas, scratch },
+      answers: { cells, formulas, scratch } as Prisma.InputJsonValue,
       judgmentText: data.judgmentText ?? submission.judgmentText,
       autoScore: result.total,
       bonusScore: result.bonus,
-      subScores: result.parts,
-      cellGrades: result.cells,
-      telemetry: telemetry ?? undefined,
-      flags,
+      subScores: result.parts as unknown as Prisma.InputJsonValue,
+      cellGrades: result.cells as unknown as Prisma.InputJsonValue,
+      telemetry: (telemetry ?? undefined) as Prisma.InputJsonValue | undefined,
+      flags: flags as unknown as Prisma.InputJsonValue,
       percentile,
       currentPart: 5,
     },
