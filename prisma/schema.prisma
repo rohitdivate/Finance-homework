@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubmissionStatus {
+  STARTED
+  SUBMITTED
+}
+
+model Candidate {
+  id          String      @id @default(cuid())
+  name        String
+  email       String      @unique
+  linkedinUrl String?
+  resumeKey   String?
+  source      String? // utm_source or ?ref code
+  utm         Json? // full attribution payload
+  consentAt   DateTime?
+  createdAt   DateTime    @default(now())
+  submission  Submission?
+}
+
+model Submission {
+  id              String           @id @default(cuid())
+  candidate       Candidate        @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  candidateId     String           @unique
+  seed            BigInt
+  caseVersion     String
+  engineVersion   String
+  sessionTokenHash String
+  status          SubmissionStatus @default(STARTED)
+  startedAt       DateTime         @default(now())
+  deadlineAt      DateTime
+  submittedAt     DateTime?
+  currentPart     Int              @default(1) // furthest unlocked part (1..5)
+  answers         Json? // in-progress + final answer cells
+  judgmentText    String? // Part 5 free text (human-reviewed)
+  autoScore       Float? // 0..100
+  bonusScore      Float? // 0..10
+  subScores       Json? // { p1, p2, p3, p4 }
+  cellGrades      Json? // per-cell breakdown for admin
+  telemetry       Json? // untrusted client signals (flags only)
+  flags           Json? // computed review flags
+  percentile      Float?
+  updatedAt       DateTime         @updatedAt
+
+  @@index([status])
+  @@index([candidateId])
+}

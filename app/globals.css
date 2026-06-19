@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
+/* ----------------------------------------------------------------------------
+   Meridian design tokens — editorial fintech. Warm paper for marketing,
+   deep ink-green for the exam. Numbers always tabular mono.
+---------------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f7f6f3;
+  --surface: #ffffff;
+  --surface-2: #f1efe9;
+  --ink: #16130d;
+  --ink-soft: #45413a;
+  --muted: #7a766c;
+  --line: #e4e0d6;
+  --line-strong: #d4cfc2;
+  --accent: #0e7c5a;
+  --accent-deep: #0a5d43;
+  --accent-fg: #ffffff;
+  --success: #0e7c5a;
+  --warn: #b07314;
+  --danger: #a3341f;
+  --ring: #0e7c5a;
+}
+
+.theme-dark {
+  --paper: #0d1310;
+  --surface: #131b17;
+  --surface-2: #18211c;
+  --ink: #eceae3;
+  --ink-soft: #c4c8c0;
+  --muted: #8a948c;
+  --line: #26302a;
+  --line-strong: #33403a;
+  --accent: #3dbb8e;
+  --accent-deep: #2f9c75;
+  --accent-fg: #07120d;
+  --success: #3dbb8e;
+  --warn: #d8a44a;
+  --danger: #e0876f;
+  --ring: #3dbb8e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-deep: var(--accent-deep);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  --font-display: var(--font-display), Georgia, serif;
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+
+  --radius: 10px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--line);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01";
+}
+
+.font-mono,
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@keyframes meridian-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: meridian-rise 0.4s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+.dot-grid {
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
