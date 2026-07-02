@@ -3,6 +3,12 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/require-admin";
 import { Container, Logo, Badge } from "@/components/site";
+import { DeleteCandidate } from "@/components/admin-delete";
+import { JUDGMENT_RUBRIC } from "@/lib/exam";
+import { generateCase } from "@/lib/engine/case";
+import { solve } from "@/lib/engine/solve";
+import { ENGINE_VERSION } from "@/lib/engine/grade";
+import * as M from "@/lib/engine/math";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +22,29 @@ export default async function AdminDetail({ params }: { params: Promise<{ id: st
   const cells = (s.cellGrades as Array<{ key: string; got: number | null; expected: number; correct: boolean; credit: number; weight: number }>) ?? [];
   const formulas = ((s.answers as Record<string, unknown>)?.formulas as Record<string, string>) ?? {};
   const scratch = ((s.answers as Record<string, unknown>)?.scratch as Record<string, string>)?.notes ?? "";
-  const flags = (s.flags as Record<string, number | boolean>) ?? {};
+  const flags = (s.flags as Record<string, number | boolean | string[]>) ?? {};
   const parts = (s.subScores as Record<string, number>) ?? {};
+  const noFormula = new Set((flags.noFormulaCells as string[]) ?? []);
+  const inconsistent = new Set((flags.inconsistentCells as string[]) ?? []);
+
+  // Reviewer context for the human-graded Part 5 (the true figures to judge
+  // against). Best-effort: recomputed under the current engine, so it's only
+  // exact for submissions on this engineVersion. Guarded so a legacy/invalid
+  // seed can never crash the detail page.
+  let reviewerCtx: { optimalDelta: number; flip: number; floatShare: number } | null = null;
+  if (s.engineVersion === ENGINE_VERSION) {
+    try {
+      const c = generateCase(Number(s.seed));
+      const sol = solve(c);
+      reviewerCtx = {
+        optimalDelta: sol.optimalDelta,
+        flip: sol.elasticityBackSolve,
+        floatShare: M.netFloatPerAccount(c) / sol.contributionPerAccount,
+      };
+    } catch {
+      reviewerCtx = null;
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -29,6 +56,7 @@ export default async function AdminDetail({ params }: { params: Promise<{ id: st
               ← All candidates
             </Link>
           </div>
+          <DeleteCandidate candidateId={s.candidateId} name={s.candidate.name} />
         </Container>
       </header>
 
@@ -75,7 +103,7 @@ export default async function AdminDetail({ params }: { params: Promise<{ id: st
         <div className="mt-6 flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted">Integrity (review only):</span>
           <span className="font-mono text-sm">{flags.serverElapsedMin} min</span>
-          <span className="font-mono text-sm text-muted">· {flags.blurCount} tab-switches · {flags.pasteBlocked} paste-blocks · {flags.fullscreenExits} fs-exits</span>
+          <span className="font-mono text-sm text-muted">· {flags.blurCount} tab-switches · {flags.pasteBlocked} pastes · {flags.fullscreenExits} fs-exits</span>
           {flags.late && <Badge tone="warn">late</Badge>}
           {flags.veryFast && <Badge tone="warn">very fast</Badge>}
         </div>
@@ -97,7 +125,19 @@ export default async function AdminDetail({ params }: { params: Promise<{ id: st
             <tbody>
               {cells.map((c) => (
                 <tr key={c.key} className="border-t border-line">
-                  <td className="px-4 py-2.5 font-mono text-xs">{c.key}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs">
+                    {c.key}
+                    {noFormula.has(c.key) && (
+                      <span className="ml-1.5 align-middle" title="Answer entered as a bare number — no formula shown">
+                        <Badge tone="warn">no work</Badge>
+                      </span>
+                    )}
+                    {inconsistent.has(c.key) && (
+                      <span className="ml-1.5 align-middle" title="Stored formula does not reproduce the submitted number">
+                        <Badge tone="warn">mismatch</Badge>
+                      </span>
+                    )}
+                  </td>
                   <td className="px-3 py-2.5 font-mono text-xs text-ink-soft max-w-[220px] truncate">
                     {formulas[c.key] || <span className="text-muted">—</span>}
                   </td>
@@ -119,8 +159,28 @@ export default async function AdminDetail({ params }: { params: Promise<{ id: st
 
         {/* judgment */}
         <h2 className="font-display text-xl mt-10 mb-3">Part 5 · Defend the call (human-reviewed)</h2>
-        <div className="rounded-[14px] border border-line bg-surface p-5 whitespace-pre-wrap text-ink-soft leading-relaxed">
-          {s.judgmentText?.trim() || <span className="text-muted">No response.</span>}
+        <div className="grid md:grid-cols-[1fr_260px] gap-4">
+          <div className="rounded-[14px] border border-line bg-surface p-5 whitespace-pre-wrap text-ink-soft leading-relaxed">
+            {s.judgmentText?.trim() || <span className="text-muted">No response.</span>}
+          </div>
+          <div className="rounded-[14px] border border-line bg-surface-2 p-4 text-sm">
+            <div className="font-medium mb-2">Reviewer context</div>
+            {reviewerCtx ? (
+              <dl className="space-y-1 text-xs text-ink-soft">
+                <div className="flex justify-between gap-2"><dt className="text-muted">Optimal Δ</dt><dd className="font-mono tnum">${reviewerCtx.optimalDelta}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-muted">Flip elasticity</dt><dd className="font-mono tnum">{reviewerCtx.flip.toFixed(6)}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-muted">Float share of contrib.</dt><dd className="font-mono tnum">{(reviewerCtx.floatShare * 100).toFixed(0)}%</dd></div>
+              </dl>
+            ) : (
+              <p className="text-xs text-muted">Answer key unavailable (graded on engine {s.engineVersion}).</p>
+            )}
+            <div className="font-medium mt-3 mb-1.5">Rubric</div>
+            <ul className="space-y-1 text-xs text-muted list-disc pl-4">
+              {JUDGMENT_RUBRIC.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {scratch.trim() && (

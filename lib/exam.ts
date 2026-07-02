@@ -58,10 +58,10 @@ export function buildClientCase(c: CaseInputs): ClientCase {
     { key: "discount", label: "Monthly discount rate", value: c.monthlyDiscount, display: fmtPct(c.monthlyDiscount, 2) },
     {
       key: "elasticity",
-      label: "Churn price-resistance",
+      label: "Churn price-resistance coefficient",
       value: c.elasticity,
       display: c.elasticity.toFixed(6),
-      note: "added monthly churn = elasticity × Δ²",
+      note: "applies to the price increase (see Part 3)",
     },
     {
       key: "rolloutCost",
@@ -130,10 +130,10 @@ export const PARTS: PartDef[] = [
     title: "Spot the flaw",
     estMinutes: 15,
     intro:
-      "A board deck reports a figure incorrectly. Identify the flaw and provide the corrected value for your case.",
+      "A board deck reports a figure incorrectly. Identify the flawed line, then **quantify the error** for your own case (not the corrected figure itself — the size of the mistake).",
     cells: [
       { key: "flawChoice", label: "Which line is wrong?", unit: "", kind: "select" },
-      { key: "flawCorrected", label: "Corrected value", unit: "", kind: "currency" },
+      { key: "flawCorrected", label: "Quantify the error", unit: "", kind: "currency" },
     ],
     flaw: true,
   },
@@ -142,11 +142,24 @@ export const PARTS: PartDef[] = [
     title: "Defend your call",
     estMinutes: 10,
     intro:
-      "Your CEO reviews your Part 3 recommendation and says: “I don't believe the churn elasticity — defend your recommendation or revise it.” In a few sentences, make your case using your own numbers. Reference the magnitudes that matter and what would change your mind. (This answer is read by a human, not auto-graded.)",
+      "Your CEO pushes back on your Part 3 recommendation. In a few sentences, using **your own numbers**: (1) defend or revise your Δ, and say roughly **how far the churn price-resistance would have to move before your call flips** to a different Δ; (2) name the **single biggest risk** to Meridian's per-account economics and **quantify its impact** (hint: look at what share of contribution is rate-sensitive). This is read by a human, not auto-graded — we're reading your judgment, so cite the magnitudes that matter and state what would change your mind.",
     cells: [],
     judgment: true,
   },
 ];
+
+/**
+ * Rubric for the human reviewer of Part 5 (never shown to candidates, so it
+ * can't be fed to an LLM). Surfaced in the admin detail view alongside the
+ * candidate's own solved figures.
+ */
+export const JUDGMENT_RUBRIC = [
+  "Cites their OWN case numbers (not generic ones)",
+  "Gives a clear recommendation and owns the trade-off",
+  "Reasons about the elasticity at which the optimal Δ would change (sensitivity)",
+  "Identifies net float / NIM as the dominant, rate-driven risk and quantifies it",
+  "States what evidence would change their mind (kill/revise conditions)",
+] as const;
 
 export function partById(id: number): PartDef | undefined {
   return PARTS.find((p) => p.id === id);

@@ -66,6 +66,19 @@ describe("case generation invariants", () => {
     }
   });
 
+  it("optimal Δ varies across candidates (not a memorizable constant)", () => {
+    const counts: Record<number, number> = {};
+    for (const c of all) {
+      const d = M.optimalDelta(c);
+      counts[d] = (counts[d] ?? 0) + 1;
+    }
+    const interior = [2, 4, 6, 8];
+    // every interior Δ should occur, and none should dominate (>70%).
+    for (const d of interior) expect(counts[d] ?? 0).toBeGreaterThan(0);
+    const max = Math.max(...interior.map((d) => counts[d] ?? 0));
+    expect(max / N).toBeLessThan(0.7);
+  });
+
   it("elasticity threshold exists and flips the optimum down one notch", () => {
     for (const c of all.slice(0, 3000)) {
       const e = M.elasticityThreshold(c);
@@ -167,6 +180,19 @@ describe("grading", () => {
     const deltaCell = g.cells.find((x) => x.key === "optimalDelta")!;
     expect(sol.optimalDelta).not.toBe(10);
     expect(deltaCell.correct).toBe(false);
+  });
+
+  it("does not award value credit when the chosen Δ is wrong (closes the tolerance hole)", () => {
+    for (const s of seeds(500)) {
+      const c = generateCase(s);
+      const sol = solve(c);
+      const table = [...sol.scenarioTable].sort((a, b) => b.value - a.value);
+      const runnerUp = table[1]; // wrong Δ, but its value is within the tolerance band
+      const g = grade(c, { optimalDelta: runnerUp.delta, optimalValue: runnerUp.value });
+      const ov = g.cells.find((x) => x.key === "optimalValue")!;
+      expect(ov.correct).toBe(false);
+      expect(g.parts.p3).toBe(0);
+    }
   });
 });
 

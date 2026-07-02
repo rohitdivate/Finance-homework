@@ -38,6 +38,27 @@ export async function storeResume(buf: Buffer, ext: "pdf" | "docx"): Promise<str
   return `local:${key}`;
 }
 
+/** Delete a stored resume (blob or local). Best-effort; never throws. */
+export async function deleteResume(resumeKey: string): Promise<void> {
+  try {
+    if (resumeKey.startsWith("blob:")) {
+      const url = resumeKey.slice("blob:".length);
+      const token = env.blobToken();
+      if (token) {
+        const { del } = await import("@vercel/blob");
+        await del(url, { token });
+      }
+      return;
+    }
+    if (resumeKey.startsWith("local:")) {
+      const key = resumeKey.slice("local:".length);
+      await fs.rm(path.join(LOCAL_DIR, key), { force: true });
+    }
+  } catch {
+    // erasure is best-effort; a missing object is already "deleted"
+  }
+}
+
 export interface ResumeFile {
   buf: Buffer;
   contentType: string;

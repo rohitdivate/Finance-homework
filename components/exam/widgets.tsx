@@ -38,8 +38,11 @@ export function FormulaCell({
   if (def.kind === "select" && def.options && !flawOptions) {
     return (
       <div>
-        <label className="block text-sm font-medium text-ink mb-1.5">{def.label}</label>
+        <label htmlFor={`cell-${def.key}`} className="block text-sm font-medium text-ink mb-1.5">
+          {def.label}
+        </label>
         <select
+          id={`cell-${def.key}`}
           value={formula}
           onChange={(e) => onChange(e.target.value, Number(e.target.value))}
           className="w-full h-11 rounded-[var(--radius)] border border-line-strong bg-surface px-3 font-mono tnum outline-none focus:border-accent"
@@ -57,8 +60,8 @@ export function FormulaCell({
 
   if (flawOptions) {
     return (
-      <div>
-        <label className="block text-sm font-medium text-ink mb-2">{def.label}</label>
+      <fieldset>
+        <legend className="block text-sm font-medium text-ink mb-2">{def.label}</legend>
         <div className="space-y-2">
           {flawOptions.map((opt, i) => (
             <label
@@ -79,36 +82,41 @@ export function FormulaCell({
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
     );
   }
 
+  const fbId = `cell-${def.key}-fb`;
   return (
     <div>
-      <label className="flex items-baseline justify-between text-sm font-medium text-ink mb-1.5">
+      <label htmlFor={`cell-${def.key}`} className="flex items-baseline justify-between text-sm font-medium text-ink mb-1.5">
         <span>{def.label}</span>
         {def.unit && <span className="text-xs text-muted font-normal">{def.unit}</span>}
       </label>
       <div className="relative">
         <input
+          id={`cell-${def.key}`}
           value={formula}
           onChange={(e) => {
             const v = e.target.value;
             onChange(v, v.trim() ? tryEval(v, vars) : null);
           }}
           inputMode="text"
+          aria-describedby={fbId}
+          aria-invalid={invalid || undefined}
           placeholder="value or =formula"
           className={cn(
-            "w-full h-11 rounded-[var(--radius)] border bg-surface px-3 font-mono tnum outline-none focus:border-accent",
+            // editable answer cells carry a faint accent tint so they read as fillable
+            "w-full h-11 rounded-[var(--radius)] border bg-accent/[0.03] px-3 font-mono tnum outline-none transition-colors focus:border-accent focus:bg-surface",
             invalid ? "border-danger/50" : "border-line-strong",
           )}
         />
       </div>
-      <div className="mt-1 h-4 text-xs font-mono tnum">
+      <div id={fbId} role="status" aria-live="polite" className="mt-1 h-4 text-xs font-mono tnum">
         {invalid ? (
-          <span className="text-danger">check formula</span>
+          <span className="text-danger">Invalid formula</span>
         ) : isFormula && computed !== null ? (
-          <span className="text-accent">= {formatValue(def.kind, computed)}</span>
+          <span className="pop text-compute">= {formatValue(def.kind, computed)}</span>
         ) : null}
       </div>
     </div>
@@ -164,7 +172,7 @@ export function Calculator({ vars }: { vars: Vars }) {
           placeholder="e.g. spend * icRate"
           className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-surface px-3 font-mono tnum text-sm outline-none focus:border-accent"
         />
-        <div className="mt-1 h-4 text-xs font-mono tnum text-accent">
+        <div className="mt-1 h-4 text-xs font-mono tnum text-compute" role="status" aria-live="polite">
           {expr.trim() && live !== null ? `= ${fmtNum(live, 4)}` : expr.trim() ? "…" : ""}
         </div>
       </form>
@@ -254,27 +262,31 @@ export function ScenarioModeler({
 
       <div className="grid sm:grid-cols-2 gap-3 mt-3">
         <div>
-          <label className="block text-xs font-medium mb-1">Scenario monthly churn</label>
+          <label htmlFor="scn-churn" className="block text-xs font-medium mb-1">Scenario monthly churn</label>
           <input
+            id="scn-churn"
             value={churnF}
             onChange={(e) => setChurnF(e.target.value)}
-            placeholder="=churn + elasticity*delta^2"
-            className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-surface px-3 font-mono tnum text-sm outline-none focus:border-accent"
+            aria-describedby="scn-churn-fb"
+            placeholder="value or =formula"
+            className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-accent/[0.03] px-3 font-mono tnum text-sm outline-none transition-colors focus:border-accent focus:bg-surface"
           />
-          <div className="h-4 text-xs font-mono tnum text-accent mt-0.5">
-            {churn !== null ? fmtPct(churn, 2) : churnF.trim() ? "check formula" : ""}
+          <div id="scn-churn-fb" role="status" aria-live="polite" className="h-4 text-xs font-mono tnum text-compute mt-0.5">
+            {churn !== null ? fmtPct(churn, 2) : churnF.trim() ? "Invalid formula" : ""}
           </div>
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">Scenario contribution / account</label>
+          <label htmlFor="scn-contrib" className="block text-xs font-medium mb-1">Scenario contribution / account</label>
           <input
+            id="scn-contrib"
             value={contribF}
             onChange={(e) => setContribF(e.target.value)}
-            placeholder="=contrib + delta"
-            className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-surface px-3 font-mono tnum text-sm outline-none focus:border-accent"
+            aria-describedby="scn-contrib-fb"
+            placeholder="value or =formula"
+            className="w-full h-10 rounded-[var(--radius)] border border-line-strong bg-accent/[0.03] px-3 font-mono tnum text-sm outline-none transition-colors focus:border-accent focus:bg-surface"
           />
-          <div className="h-4 text-xs font-mono tnum text-accent mt-0.5">
-            {contrib !== null ? fmtUSD(contrib, 2) : contribF.trim() ? "check formula" : ""}
+          <div id="scn-contrib-fb" role="status" aria-live="polite" className="h-4 text-xs font-mono tnum text-compute mt-0.5">
+            {contrib !== null ? fmtUSD(contrib, 2) : contribF.trim() ? "Invalid formula" : ""}
           </div>
         </div>
       </div>
@@ -285,7 +297,7 @@ export function ScenarioModeler({
             <span className="text-sm text-ink-soft">
               Discounted 24-mo contribution at Δ=${delta}
             </span>
-            <span className="font-mono tnum text-lg text-ink">{fmtUSD(rows.total, 0)}</span>
+            <span key={delta} className="pop num text-xl text-ink">{fmtUSD(rows.total, 0)}</span>
           </div>
           <details className="mt-2">
             <summary className="text-xs text-muted cursor-pointer">Show monthly projection</summary>

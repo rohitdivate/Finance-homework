@@ -10,7 +10,7 @@ export const startSchema = z.object({
   consentData: z.literal(true),
   consentProctor: z.literal(true),
   source: z.string().max(120).optional(),
-  utm: z.record(z.string(), z.string()).optional(),
+  utm: boundedRecord(z.string().max(200), 12).optional(),
 });
 
 const answerValue = z.union([z.number(), z.null()]);

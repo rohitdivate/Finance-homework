@@ -13,7 +13,7 @@ export default function Home() {
         <Container className="relative py-20 sm:py-28">
           <div className="max-w-3xl rise">
             <Badge tone="accent">Director, Strategic Finance</Badge>
-            <h1 className="font-display text-4xl sm:text-6xl leading-[1.05] tracking-tight mt-5">
+            <h1 className="font-display text-step-5 leading-[1.05] tracking-tight mt-5">
               A finance assessment built like a&nbsp;product.
             </h1>
             <p className="mt-6 text-lg text-ink-soft max-w-2xl leading-relaxed">
@@ -44,7 +44,7 @@ export default function Home() {
             {[
               {
                 t: "Your numbers are yours",
-                d: "Every candidate gets a uniquely seeded dataset, so there's no shared answer key to pass around. We grade the reasoning behind your own figures and you show your work — so a chatbot can't take it for you.",
+                d: "Every candidate gets a uniquely seeded dataset, so there's no shared answer key to pass around. You show your working and defend your call — the arithmetic is the easy part, so pasting an answer from a chatbot won't carry you.",
               },
               {
                 t: "You build it here",
@@ -70,7 +70,7 @@ export default function Home() {
           <div className="flex items-end justify-between gap-4 flex-wrap">
             <div>
               <SectionLabel>What to expect</SectionLabel>
-              <h2 className="font-display text-3xl mt-3">Five parts, one connected model</h2>
+              <h2 className="font-display text-step-3 mt-3">Five parts, one connected model</h2>
             </div>
             <div className="font-mono text-sm text-muted tnum">
               ≈ {PARTS.reduce((a, p) => a + p.estMinutes, 0)} min total
@@ -94,7 +94,7 @@ export default function Home() {
       <section className="py-20">
         <Container>
           <Card className="p-10 sm:p-14 text-center border-line-strong">
-            <h2 className="font-display text-3xl sm:text-4xl">Ready when you are.</h2>
+            <h2 className="font-display text-step-4">Ready when you are.</h2>
             <p className="mt-4 text-ink-soft max-w-xl mx-auto">
               We respect your time and judgment. Take it in one focused sitting; your progress saves as you go.
             </p>

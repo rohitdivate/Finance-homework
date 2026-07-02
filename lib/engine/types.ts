@@ -49,6 +49,7 @@ export interface Solution {
   naiveCost: number; // optimalValue - value at delta=$10 (the naive max-price choice)
   statusQuoValue: number; // discounted 24-mo contribution at delta=$0
   netUplift: number; // (optimalValue - statusQuoValue) - implementationCost
+  elasticityBackSolve: number; // churn elasticity at which Δ* drops one notch
   flaw: Flaw;
   scenarioTable: ScenarioPoint[];
 }

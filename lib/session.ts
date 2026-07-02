@@ -1,8 +1,26 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { sign, unsign, sha256 } from "./crypto";
 
 export const CANDIDATE_COOKIE = "m_sess";
 export const ADMIN_COOKIE = "m_admin";
+
+/**
+ * Should the cookie carry the Secure flag? Prefer the proxy-set
+ * x-forwarded-proto (Vercel/most hosts set it to "https"), so HTTPS
+ * previews/staging get Secure cookies regardless of NODE_ENV. When the header
+ * is absent we can't reliably infer the scheme from the Host, so fall back to
+ * NODE_ENV — this keeps plain-HTTP localhost/LAN dev working (cookies aren't
+ * silently dropped) while production defaults to Secure.
+ */
+async function isSecureRequest(): Promise<boolean> {
+  try {
+    const proto = (await headers()).get("x-forwarded-proto")?.split(",")[0]?.trim();
+    if (proto) return proto === "https";
+  } catch {
+    // headers() unavailable outside a request scope — fall through
+  }
+  return process.env.NODE_ENV === "production";
+}
 
 export interface CandidateSession {
   submissionId: string;
@@ -22,7 +40,7 @@ export async function setCandidateCookie(submissionId: string, token: string) {
   const jar = await cookies();
   jar.set(CANDIDATE_COOKIE, buildSessionCookie(submissionId, token), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: await isSecureRequest(),
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 4, // 4h — comfortably longer than the 2h exam
@@ -46,7 +64,7 @@ export async function setAdminCookie() {
   const jar = await cookies();
   jar.set(ADMIN_COOKIE, sign(`admin:${Date.now() + ADMIN_TTL_MS}`), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: await isSecureRequest(),
     sameSite: "strict",
     path: "/",
     maxAge: 60 * 60 * 12,

@@ -31,9 +31,9 @@ type ButtonProps = {
 
 export function Button({ href, children, variant = "primary", size = "md", className, ...rest }: ButtonProps) {
   const base = cn(
-    "inline-flex items-center justify-center gap-2 rounded-[var(--radius)] font-medium transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none",
+    "inline-flex items-center justify-center gap-2 rounded-[var(--radius)] font-medium transition-[background-color,transform,box-shadow] duration-150 disabled:opacity-50 disabled:pointer-events-none motion-safe:active:scale-[0.98]",
     size === "lg" ? "h-12 px-6 text-[0.98rem]" : "h-10 px-4 text-sm",
-    variant === "primary" && "bg-accent text-accent-fg hover:bg-accent-deep",
+    variant === "primary" && "bg-accent text-accent-fg hover:bg-accent-deep shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)]",
     variant === "outline" && "border border-line-strong text-ink hover:bg-surface-2",
     variant === "ghost" && "text-ink-soft hover:text-ink hover:bg-surface-2",
     className,
@@ -54,7 +54,9 @@ export function Button({ href, children, variant = "primary", size = "md", class
 
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-[14px] border border-line bg-surface", className)}>{children}</div>
+    <div className={cn("rounded-[var(--radius-lg)] border border-line bg-surface shadow-[var(--shadow-sm)]", className)}>
+      {children}
+    </div>
   );
 }
 

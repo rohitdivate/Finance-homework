@@ -16,11 +16,20 @@ export function rateLimit(key: string, limit: number, windowMs: number): boolean
   return true;
 }
 
+/**
+ * Best-effort client IP. Prefers platform-set, harder-to-spoof headers
+ * (Vercel / Cloudflare) over the raw X-Forwarded-For, which a client can forge.
+ * Behind an untrusted network this is advisory only — pair sensitive endpoints
+ * with a global limiter (see `rateLimit` callers) so spoofing the IP can't lift
+ * the ceiling.
+ */
 export function clientIp(req: Request): string {
   const h = req.headers;
   return (
+    h.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("cf-connecting-ip")?.trim() ||
+    h.get("x-real-ip")?.trim() ||
     h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    h.get("x-real-ip") ||
     "unknown"
   );
 }

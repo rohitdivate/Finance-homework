@@ -6,7 +6,7 @@ import { deriveSeed, normalizeEmail } from "@/lib/engine/seed";
 import { CASE_VERSION } from "@/lib/engine/case";
 import { ENGINE_VERSION } from "@/lib/engine/grade";
 import { randomToken } from "@/lib/crypto";
-import { setCandidateCookie, tokenHash } from "@/lib/session";
+import { setCandidateCookie, tokenHash, readCandidateSession } from "@/lib/session";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 import { EXAM_DURATION_MIN } from "@/lib/exam";
 
@@ -35,6 +35,31 @@ export async function POST(req: Request) {
       { error: "This email has already completed the assessment." },
       { status: 409 },
     );
+  }
+
+  // Anti-hijack: if an in-progress exam already has saved work, only let the
+  // holder of the matching session cookie rotate its token. Otherwise anyone
+  // who knows the email could POST /start and overwrite/sabotage the work.
+  if (existing?.submission?.status === "STARTED") {
+    const sub = existing.submission;
+    const answers = (sub.answers as Record<string, unknown> | null) ?? {};
+    const cells = (answers.cells as Record<string, unknown>) ?? {};
+    const formulas = (answers.formulas as Record<string, unknown>) ?? {};
+    const hasWork =
+      sub.currentPart > 1 || Object.keys(cells).length > 0 || Object.keys(formulas).length > 0;
+    if (hasWork) {
+      const sess = await readCandidateSession();
+      const owns = sess?.submissionId === sub.id && sub.sessionTokenHash === tokenHash(sess.token);
+      if (!owns) {
+        return NextResponse.json(
+          {
+            error:
+              "An assessment is already in progress for this email. Resume it on the device you started on, or contact us for help.",
+          },
+          { status: 409 },
+        );
+      }
+    }
   }
 
   const seed = deriveSeed(normEmail, env.serverSecret());

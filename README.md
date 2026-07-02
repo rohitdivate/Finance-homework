@@ -20,13 +20,18 @@ A connected, driver-based model for the fictional neobank "Meridian":
 4. **Spot the flaw** — a seeded board-deck error to identify and quantify.
 5. **Defend your call** — a short, human-reviewed judgment prompt (not auto-graded).
 
-## Anti-cheat (deterrence, not a guarantee)
+## AI-resistance (honest deterrence, not a guarantee)
 
-- **Per-candidate peppered seed** (`hash(SERVER_SECRET + email)`), stored server-side — inputs can't be enumerated or shared.
-- **Work captured** — formulas, not just final numbers; gated step-by-step (advance on completion, never reveals correctness).
-- **Server-authoritative** session, 2-hour deadline, idempotent submit; client never computes the official score.
-- **Humane proctoring** — paste/copy disabled with a friendly notice, tab-switch/fullscreen counts, server timing — surfaced to recruiters as **review-only flags** (never auto-reject). No keystroke/biometric capture.
-- **Accessible** — data is readable, selectable, screen-reader friendly with an accommodation path.
+An LLM can do this arithmetic. We don't pretend otherwise — the signal comes from
+**showing and defending your own reasoning**, not from blocking tools:
+
+- **Per-candidate peppered seed** (`hash(SERVER_SECRET + email)`), stored server-side. This is **anti-collusion** — there's no shared answer key to pass around — not AI-proofing on its own.
+- **The optimal price Δ varies per candidate** (`{$2,$4,$6,$8}`, seeded shuffle), so the single highest-weighted answer is never a memorizable constant.
+- **"Show your work" is load-bearing** — the server re-evaluates each numeric cell's formula against your own seeded inputs and flags cells that are bare numbers or whose formula doesn't reproduce the value (catches out-of-band API submissions and pasted answers). Review-only, never auto-reject.
+- **Judgment is where humans win** — Part 5 (defend your call, quantify the biggest risk, say when your call flips) is human-reviewed against a rubric and your own solved figures.
+- **Server-authoritative** session, 2-hour deadline, idempotent submit; client never computes the official score; an in-progress exam can't be hijacked with just an email.
+- **Humane, honest proctoring** — tab-switch / fullscreen / paste events are **recorded for human review only** (never blocked, never auto-reject). No keystroke or biometric capture.
+- **Accessible** — labeled controls, threshold-only timer announcements, keyboard-operable, screen-reader friendly, with an accommodation path on every entry point.
 
 ## Tech
 
@@ -54,8 +59,8 @@ Key routes: `/` landing · `/sample` free puzzle · `/apply` · `/exam` · `/don
 ### Tests
 
 ```bash
-npm test                                  # engine + formula + snapshot (no server)
-npx vitest run tests/e2e.smoke.ts         # end-to-end (needs dev server running)
+npm test          # engine + formula + snapshot (no server)
+npm run test:e2e  # end-to-end HTTP flow — needs `npm run dev` running with the same SERVER_SECRET
 ```
 
 ## Environment variables
@@ -63,9 +68,9 @@ npx vitest run tests/e2e.smoke.ts         # end-to-end (needs dev server running
 | Var | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Postgres connection (Vercel Postgres / Neon in prod) |
-| `SERVER_SECRET` | yes | Pepper mixed into per-candidate seeds — keep secret |
-| `SESSION_SECRET` | yes | Signs candidate + admin cookies |
-| `ADMIN_PASSWORD` | yes | Recruiter dashboard password |
+| `SERVER_SECRET` | prod: yes | Pepper mixed into per-candidate seeds. Required in production (throws if missing); in dev, a random per-process value is used when unset — never a shared constant |
+| `SESSION_SECRET` | prod: yes | Signs candidate + admin cookies (same dev fallback behavior) |
+| `ADMIN_PASSWORD` | prod: yes | Recruiter dashboard password (same dev fallback behavior) |
 | `NEXT_PUBLIC_ACCOMMODATION_EMAIL` | no | Shown for accessibility requests |
 | `BLOB_READ_WRITE_TOKEN` | no | Vercel Blob for resumes (falls back to local FS) |
 | `RESEND_API_KEY`, `RECRUITER_EMAIL` | no | Optional email notifications |
@@ -74,11 +79,15 @@ npx vitest run tests/e2e.smoke.ts         # end-to-end (needs dev server running
 
 1. Push this repo and import it in Vercel.
 2. Add a **Vercel Postgres** (or Neon) store → `DATABASE_URL`.
-3. Add a **Vercel Blob** store → `BLOB_READ_WRITE_TOKEN` (resumes persist; without it, uploads use ephemeral local FS).
+3. Add a **Vercel Blob** store → `BLOB_READ_WRITE_TOKEN` (resumes persist; without it, uploads use ephemeral local FS). Resumes are keyed with a 128-bit random path and the URL is only dereferenced server-side by the admin-gated download route; for strict PII handling, back it with a **private bucket / storage that supports ACLs**. Candidate deletion (admin detail → "Delete candidate data") removes the DB rows and the stored resume.
 4. Set `SERVER_SECRET`, `SESSION_SECRET`, `ADMIN_PASSWORD` (long random strings).
 5. Build runs `prisma generate`; run `prisma migrate deploy` (or `prisma db push`) once against the prod DB.
 
 ## Notes & responsible use
 
-- AI-resistance is **deterrence**, framed honestly to candidates ("AI gives you no edge — we grade your reasoning against your own numbers").
-- Granular consent (data storage + proctoring), retention/deletion, PII-gated admin, and an accessibility path are built in. For a public, scored hiring tool, have employment counsel review bias-audit/disclosure obligations (e.g. NYC Local Law 144) before launch.
+- AI-resistance is **deterrence, framed honestly** to candidates ("AI can compute these numbers; we score the reasoning you show and defend"). The strongest natural next step is a short **live case-defense** keyed to the candidate's own seeded numbers — this take-home is designed as the stage-1 filter that feeds it.
+- Granular consent, an **automated-evaluation (AEDT) notice** on the apply screen, a working **deletion/erasure path**, PII-gated admin with `Content-Security-Policy`/`X-Frame-Options`/HSTS security headers, and an accessibility path are built in. For a public, scored hiring tool, have employment counsel review bias-audit/disclosure obligations (e.g. NYC Local Law 144) before launch.
+
+### What changed in v1.1 (hardening)
+
+Correctness/integrity: Δ\* now varies per candidate (was a constant $6); value cells only score when the chosen Δ is correct (closed a tolerance hole); server-side "show your work" verification; Part-4 now asks you to *quantify the error* (an independent computation). Security: fail-closed secrets, scheme-derived cookie `Secure`, security headers, bounded `utm`, admin brute-force caps, anti-hijack on `/start`, erasure path. A11y: labeled controls, threshold-only timer announcements, focus management, optional (not forced) fullscreen. Design: fluid type scale, elevation, distinct "compute" color for previews, richer motion. See `DECISIONS.md`.

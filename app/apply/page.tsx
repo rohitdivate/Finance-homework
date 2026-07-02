@@ -97,6 +97,17 @@ function ApplyForm() {
               />
             </div>
 
+            <div className="rounded-[var(--radius)] border border-line bg-surface-2 px-3 py-2.5 text-xs text-ink-soft leading-relaxed">
+              <strong className="text-ink">Automated evaluation notice.</strong> Your responses are scored by an
+              automated tool that assesses financial-modeling accuracy and reasoning. Results inform, but do not solely
+              determine, hiring decisions — every submission is also reviewed by a person. We retain your data for up to
+              12 months and you may request deletion at any time. Need an accommodation or the bias-audit summary?{" "}
+              <a className="underline hover:text-ink" href="mailto:careers@meridian.example">
+                Contact us
+              </a>
+              .
+            </div>
+
             <div className="space-y-3 pt-1">
               <label className="flex items-start gap-3 text-sm text-ink-soft cursor-pointer">
                 <input

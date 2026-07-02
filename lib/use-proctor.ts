@@ -4,16 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface ProctorState {
   blurCount: number;
-  pasteBlocked: number;
-  copyBlocked: number;
+  pasteBlocked: number; // retained name for the review payload; now "paste events seen"
+  copyBlocked: number; // "copy events seen"
   fullscreenExits: number;
   isFullscreen: boolean;
 }
 
 /**
- * Lightweight, humane proctoring. Counts integrity signals for later human
- * review (never used to auto-reject). Blocks copy/paste with a friendly notice
- * and tracks fullscreen state so the runner can show a calm re-entry overlay.
+ * Lightweight, humane proctoring. Counts integrity signals for later HUMAN
+ * review only (never auto-reject) and, deliberately, does NOT block copy/paste
+ * or the context menu: client-side blocking is trivially bypassed (screenshot,
+ * second device), is documented security theater against LLM assistance, and
+ * harms assistive-technology users. We record the signals honestly instead.
  */
 export function useProctor(active: boolean) {
   const counts = useRef({ blurCount: 0, pasteBlocked: 0, copyBlocked: 0, fullscreenExits: 0 });
@@ -24,7 +26,6 @@ export function useProctor(active: boolean) {
     fullscreenExits: 0,
     isFullscreen: false,
   });
-  const [pasteNotice, setPasteNotice] = useState(false);
 
   const sync = useCallback(() => {
     setState((s) => ({ ...counts.current, isFullscreen: s.isFullscreen }));
@@ -45,19 +46,15 @@ export function useProctor(active: boolean) {
         sync();
       }
     };
-    const onPaste = (e: ClipboardEvent) => {
-      e.preventDefault();
+    // Record, do not block.
+    const onPaste = () => {
       counts.current.pasteBlocked++;
-      setPasteNotice(true);
       sync();
-      window.setTimeout(() => setPasteNotice(false), 2600);
     };
-    const onCopy = (e: ClipboardEvent) => {
-      e.preventDefault();
+    const onCopy = () => {
       counts.current.copyBlocked++;
       sync();
     };
-    const onContext = (e: MouseEvent) => e.preventDefault();
     const onFsChange = () => {
       const fs = !!document.fullscreenElement;
       setState((s) => {
@@ -70,14 +67,12 @@ export function useProctor(active: boolean) {
     document.addEventListener("visibilitychange", onVis);
     document.addEventListener("paste", onPaste, true);
     document.addEventListener("copy", onCopy, true);
-    document.addEventListener("contextmenu", onContext);
     document.addEventListener("fullscreenchange", onFsChange);
     return () => {
       window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVis);
       document.removeEventListener("paste", onPaste, true);
       document.removeEventListener("copy", onCopy, true);
-      document.removeEventListener("contextmenu", onContext);
       document.removeEventListener("fullscreenchange", onFsChange);
     };
   }, [active, sync]);
@@ -90,5 +85,5 @@ export function useProctor(active: boolean) {
     }
   }, []);
 
-  return { state, pasteNotice, enterFullscreen };
+  return { state, enterFullscreen };
 }

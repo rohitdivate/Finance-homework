@@ -82,13 +82,16 @@ export default async function AdminHome() {
               <tbody>
                 {submissions.map((s) => {
                   const parts = (s.subScores as Record<string, number>) ?? {};
-                  const flags = (s.flags as Record<string, number | boolean>) ?? {};
+                  const flags = (s.flags as Record<string, number | boolean | string[]>) ?? {};
+                  const noFormula = (flags.noFormulaCells as string[])?.length ?? 0;
+                  const inconsistent = (flags.inconsistentCells as string[])?.length ?? 0;
                   const flagList = [
                     flags.late && "late",
                     flags.veryFast && "fast",
                     flags.highBlur && "blur",
-                    flags.pasteAttempts && "paste",
                     flags.manyFullscreenExits && "fs",
+                    noFormula > 0 && `no-work×${noFormula}`,
+                    inconsistent > 0 && `mismatch×${inconsistent}`,
                   ].filter(Boolean) as string[];
                   return (
                     <tr key={s.id} className="border-t border-line hover:bg-surface-2/50">

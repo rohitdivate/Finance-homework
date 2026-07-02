@@ -5,8 +5,9 @@ import { submitSchema } from "@/lib/validation";
 import { loadSubmission } from "@/lib/auth-helpers";
 import { generateCase } from "@/lib/engine/case";
 import { grade } from "@/lib/engine/grade";
+import { buildClientCase } from "@/lib/exam";
 import type { Answers } from "@/lib/engine/types";
-import { computeFlags, percentileOf, type Telemetry } from "@/lib/review";
+import { computeFlags, auditFormulas, percentileOf, type Telemetry } from "@/lib/review";
 import { rateLimit, clientIp } from "@/lib/ratelimit";
 
 const MIN_PERCENTILE_POP = 20; // don't show a relative percentile on a thin population
@@ -63,12 +64,18 @@ export async function POST(req: Request) {
 
   const submittedAt = new Date();
   const telemetry = (data.telemetry ?? (submission.telemetry as Telemetry | null)) as Telemetry | null;
-  const flags = computeFlags({
-    startedAt: submission.startedAt,
-    submittedAt,
-    deadlineAt: submission.deadlineAt,
-    telemetry,
-  });
+  // "Show your work" integrity check: re-derive each numeric cell from the
+  // candidate's own formulas against their seeded inputs (review-only signal).
+  const audit = auditFormulas(buildClientCase(inputs).vars, cells, formulas);
+  const flags = {
+    ...computeFlags({
+      startedAt: submission.startedAt,
+      submittedAt,
+      deadlineAt: submission.deadlineAt,
+      telemetry,
+    }),
+    ...audit,
+  };
 
   // Percentile vs prior submitted scores.
   const others = await prisma.submission.findMany({
