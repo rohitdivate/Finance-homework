@@ -77,11 +77,11 @@ npm run test:e2e  # end-to-end HTTP flow — needs `npm run dev` running with th
 
 ## Deploy to Vercel
 
-1. Push this repo and import it in Vercel.
-2. Add a **Vercel Postgres** (or Neon) store → `DATABASE_URL`.
-3. Add a **Vercel Blob** store → `BLOB_READ_WRITE_TOKEN` (resumes persist; without it, uploads use ephemeral local FS). Resumes are keyed with a 128-bit random path and the URL is only dereferenced server-side by the admin-gated download route; for strict PII handling, back it with a **private bucket / storage that supports ACLs**. Candidate deletion (admin detail → "Delete candidate data") removes the DB rows and the stored resume.
-4. Set `SERVER_SECRET`, `SESSION_SECRET`, `ADMIN_PASSWORD` (long random strings).
-5. Build runs `prisma generate`; run `prisma migrate deploy` (or `prisma db push`) once against the prod DB.
+1. Import this repo in Vercel (framework auto-detected as Next.js). Set the **production branch** to `claude/tide-senior-homework-app-rje7o2`, or deploy it as a preview.
+2. Add a **Vercel Postgres** (or Neon) store — it sets `DATABASE_URL` automatically.
+3. Set `SERVER_SECRET`, `SESSION_SECRET`, `ADMIN_PASSWORD` (long random strings). Optional: `NEXT_PUBLIC_ACCOMMODATION_EMAIL`.
+4. Deploy. Vercel runs the `vercel-build` script, which `prisma migrate deploy`s the schema automatically — no manual DB step. The recruiter dashboard is at `/admin` (password = `ADMIN_PASSWORD`).
+5. (Optional) Add a **Vercel Blob** store → `BLOB_READ_WRITE_TOKEN` so resumes persist across deploys (without it, uploads use ephemeral local FS). Resumes are keyed with a 128-bit random path, dereferenced only server-side by the admin-gated download route; for strict PII handling, back it with a **private bucket / storage that supports ACLs**. Candidate deletion (admin detail → "Delete candidate data") removes the DB rows and the stored resume.
 
 ## Notes & responsible use
 
