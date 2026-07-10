@@ -7,7 +7,7 @@ import type { CaseInputs, Answers, AnswerKey, GradeResult, CellGrade } from "./t
 import { solve } from "./solve";
 import { CASE_VERSION } from "./case";
 
-export const ENGINE_VERSION = "engine-1.0.0";
+export const ENGINE_VERSION = "engine-1.1.0";
 
 interface CellSpec {
   key: AnswerKey;
@@ -18,6 +18,11 @@ interface CellSpec {
   absTol?: number;
   part: 1 | 2 | 3 | 4;
   bonus?: boolean;
+  /** Only award credit if the candidate's optimalDelta is also correct. The
+   * guaranteed scenario separation (~0.4%) is narrower than the value tolerance,
+   * so the runner-up Δ's value would otherwise fall inside the band — meaning a
+   * wrong Δ could still earn the value points. Gating closes that hole. */
+  requiresDelta?: boolean;
 }
 
 function within(got: number, expected: number, relTol: number, absTol: number): boolean {
@@ -42,9 +47,9 @@ export function buildCellSpecs(c: CaseInputs): CellSpec[] {
     { key: "payback", expected: s.paybackMonths, weight: 4, mode: "tol", relTol: 0.02, absTol: 0.2, part: 2 },
     // Part 3 — pricing decision (40 core + 10 bonus)
     { key: "optimalDelta", expected: s.optimalDelta, weight: 16, mode: "exact", part: 3 },
-    { key: "optimalValue", expected: s.optimalValue, weight: 12, mode: "tol", relTol: 0.02, absTol: 1000, part: 3 },
-    { key: "naiveCost", expected: s.naiveCost, weight: 12, mode: "tol", relTol: 0.04, absTol: 1000, part: 3 },
-    { key: "elasticityThreshold", expected: s.elasticityThreshold, weight: 10, mode: "tol", relTol: 0.08, absTol: 0.00005, part: 3, bonus: true },
+    { key: "optimalValue", expected: s.optimalValue, weight: 12, mode: "tol", relTol: 0.02, absTol: 1000, part: 3, requiresDelta: true },
+    { key: "naiveCost", expected: s.naiveCost, weight: 12, mode: "tol", relTol: 0.04, absTol: 1000, part: 3, requiresDelta: true },
+    { key: "netUplift", expected: s.netUplift, weight: 10, mode: "tol", relTol: 0.03, absTol: 1500, part: 3, bonus: true, requiresDelta: true },
     // Part 4 — spot & quantify the flaw (20)
     { key: "flawChoice", expected: s.flaw.correctIndex, weight: 8, mode: "exact", part: 4 },
     { key: "flawCorrected", expected: s.flaw.correctedValue, weight: 12, mode: "tol", relTol: 0.02, absTol: 0.05, part: 4 },
@@ -58,15 +63,24 @@ export function grade(c: CaseInputs, answers: Answers): GradeResult {
   let total = 0;
   let bonus = 0;
 
+  // Did the candidate pick the correct optimal Δ? Value cells depend on it.
+  const deltaSpec = specs.find((sp) => sp.key === "optimalDelta")!;
+  const deltaAns = answers.optimalDelta;
+  const deltaCorrect =
+    typeof deltaAns === "number" &&
+    Number.isFinite(deltaAns) &&
+    Math.round(deltaAns) === Math.round(deltaSpec.expected);
+
   for (const spec of specs) {
     const got = answers[spec.key];
     const has = typeof got === "number" && Number.isFinite(got);
     let correct = false;
     if (has) {
-      correct =
+      const matches =
         spec.mode === "exact"
           ? Math.round(got) === Math.round(spec.expected)
           : within(got, spec.expected, spec.relTol ?? 0.015, spec.absTol ?? 0.05);
+      correct = matches && (!spec.requiresDelta || deltaCorrect);
     }
     const credit = correct ? spec.weight : 0;
     cells.push({

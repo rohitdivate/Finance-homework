@@ -11,7 +11,7 @@ import { makeRng, type Rng } from "./seed";
 import type { CaseInputs } from "./types";
 import * as M from "./math";
 
-export const CASE_VERSION = "case-1.0.0";
+export const CASE_VERSION = "case-1.1.0";
 
 function randIn(rng: Rng, min: number, max: number): number {
   return min + (max - min) * rng();
@@ -27,7 +27,7 @@ const E_STEPS = 140;
 const E_ROUND = 0.000005;
 
 function optimalDeltaAt(c: CaseInputs, e: number): number {
-  let best = M.DELTAS[0];
+  let best: number = M.DELTAS[0];
   let bestVal = -Infinity;
   for (const d of M.DELTAS) {
     const v = M.scenarioValue(c, d, e);
@@ -42,10 +42,15 @@ function optimalDeltaAt(c: CaseInputs, e: number): number {
 /**
  * Choose an elasticity that makes an interior delta the clear winner. The
  * winning elasticities for each delta form contiguous intervals (argmax falls
- * monotonically as elasticity rises); we take the midpoint of the widest
- * interior interval to maximize separation.
+ * monotonically as elasticity rises); we take the midpoint of the target's
+ * interval to maximize separation.
+ *
+ * The preference `order` is a per-candidate shuffle of the interior deltas
+ * {2,4,6,8} (derived from the case seed) so the optimal Δ is NOT a constant
+ * across candidates — otherwise the single highest-weighted answer would be a
+ * memorizable value, defeating per-candidate uniqueness and AI-resistance.
  */
-function pickElasticity(c: CaseInputs): number | null {
+function pickElasticity(c: CaseInputs, order: number[]): number | null {
   const grid: number[] = [];
   const amax: number[] = [];
   for (let i = 0; i <= E_STEPS; i++) {
@@ -53,7 +58,7 @@ function pickElasticity(c: CaseInputs): number | null {
     grid.push(e);
     amax.push(optimalDeltaAt({ ...c, elasticity: e }, e));
   }
-  for (const target of [6, 4, 8, 2]) {
+  for (const target of order) {
     const idx = amax.map((d, i) => (d === target ? i : -1)).filter((i) => i >= 0);
     if (idx.length >= 4) {
       const mid = idx[Math.floor(idx.length / 2)];
@@ -61,6 +66,16 @@ function pickElasticity(c: CaseInputs): number | null {
     }
   }
   return null;
+}
+
+/** Fisher-Yates shuffle driven by the case RNG — deterministic per seed. */
+function shuffle<T>(rng: Rng, arr: readonly T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 export function drawRaw(rng: Rng): CaseInputs {
@@ -72,7 +87,7 @@ function drawBase(rng: Rng): CaseInputs {
   const subPrice = roundTo(randIn(rng, 12, 26), 1);
   const depositBalance = roundTo(randIn(rng, 4000, 11000), 100);
   const floatYield = roundTo(randIn(rng, 0.04, 0.052), 0.0005);
-  const interestPaid = roundTo(randIn(rng, 0, floatYield - 0.022), 0.0005);
+  const interestPaid = roundTo(randIn(rng, 0.005, floatYield - 0.022), 0.0005);
   const cardSpend = roundTo(randIn(rng, 1200, 3000), 50);
   const interchangeRate = roundTo(randIn(rng, 0.0095, 0.013), 0.0001);
   const baseChurn = roundTo(randIn(rng, 0.02, 0.034), 0.001);
@@ -96,6 +111,7 @@ function drawBase(rng: Rng): CaseInputs {
     grossAdds,
     elasticity: 0,
     monthlyDiscount,
+    implementationCost: 0,
     flawType,
     fixedOpex: 0,
   };
@@ -108,9 +124,16 @@ function drawBase(rng: Rng): CaseInputs {
 
 function draw(rng: Rng): CaseInputs | null {
   const base = drawBase(rng);
-  const e = pickElasticity(base);
+  // Per-candidate preference order over interior deltas so Δ* varies by seed.
+  const order = shuffle(rng, [2, 4, 6, 8]);
+  const e = pickElasticity(base, order);
   if (e == null) return null;
   base.elasticity = e;
+  // One-time rollout cost, sized against the uplift of the optimal Δ over status
+  // quo so the net-of-cost call is a genuine judgment (sometimes not worth it).
+  const optDelta = M.optimalDelta(base);
+  const grossUplift = M.scenarioValue(base, optDelta) - M.scenarioValue(base, 0);
+  base.implementationCost = Math.max(50000, roundTo(grossUplift * randIn(rng, 0.45, 1.35), 25000));
   return base;
 }
 
@@ -142,7 +165,9 @@ function isValid(c: CaseInputs): boolean {
   for (let i = 1; i <= peak; i++) if (vals[i] <= vals[i - 1]) return false;
   for (let i = peak + 1; i < vals.length; i++) if (vals[i] >= vals[i - 1]) return false;
 
+  // The elasticity back-solve (stretch cell) must have a well-defined answer.
   if (M.elasticityThreshold(c) == null) return false;
+
   return true;
 }
 
@@ -167,7 +192,7 @@ export function validateReason(c: CaseInputs): string {
   const peak = vals.indexOf(sorted[0]);
   for (let i = 1; i <= peak; i++) if (vals[i] <= vals[i - 1]) return "unimodal";
   for (let i = peak + 1; i < vals.length; i++) if (vals[i] >= vals[i - 1]) return "unimodal";
-  if (M.elasticityThreshold(c) == null) return "threshold";
+  if (M.elasticityThreshold(c) == null) return "no-threshold";
   return "ok";
 }
 

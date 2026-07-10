@@ -12,8 +12,9 @@ export interface CaseInputs {
   varCost: number; // variable cost to serve per account per month, $
   fixedOpex: number; // monthly fixed opex, $ total
   grossAdds: number; // gross new accounts added per month
-  elasticity: number; // added monthly churn per $1 of price increase (decimal)
+  elasticity: number; // convex churn coefficient (added churn = elasticity·Δ²)
   monthlyDiscount: number; // monthly discount rate (decimal)
+  implementationCost: number; // one-time $ cost to roll out a price increase
   flawType: number; // which Part-4 flaw this candidate sees (0..2)
 }
 
@@ -46,7 +47,9 @@ export interface Solution {
   optimalDelta: number;
   optimalValue: number; // discounted 24-mo cumulative contribution at optimum
   naiveCost: number; // optimalValue - value at delta=$10 (the naive max-price choice)
-  elasticityThreshold: number; // elasticity at which optimum drops one notch
+  statusQuoValue: number; // discounted 24-mo contribution at delta=$0
+  netUplift: number; // (optimalValue - statusQuoValue) - implementationCost
+  elasticityBackSolve: number; // churn elasticity at which Δ* drops one notch
   flaw: Flaw;
   scenarioTable: ScenarioPoint[];
 }
@@ -68,7 +71,7 @@ export type AnswerKey =
   | "optimalDelta"
   | "optimalValue"
   | "naiveCost"
-  | "elasticityThreshold"
+  | "netUplift"
   | "flawChoice"
   | "flawCorrected";
 

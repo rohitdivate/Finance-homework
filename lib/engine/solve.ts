@@ -10,7 +10,7 @@ function buildFlaw(c: CaseInputs): Flaw {
       return {
         type: 0,
         prompt:
-          "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Which line is wrong, and what is the corrected monthly net float income per account?",
+          "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Identify the wrong line, then quantify: by how much does the deck OVERSTATE monthly float income per account?",
         options: [
           "Interchange is double-counted",
           "Float income ignores interest paid to customers (not netted)",
@@ -18,9 +18,10 @@ function buildFlaw(c: CaseInputs): Flaw {
           "Variable cost to serve is overstated",
         ],
         correctIndex: 1,
-        correctedValue: net,
-        unit: "$ per account / month",
-        hint: `The deck used gross float of $${gross.toFixed(2)}; the correct figure nets interest paid to customers.`,
+        // Error size (gross − net), distinct from the graded netFloat cell.
+        correctedValue: gross - net,
+        unit: "$ / account / mo (overstatement)",
+        hint: `The deck used gross float of $${gross.toFixed(2)} instead of the netted figure; report the overstatement.`,
       };
     case 1:
       return {
@@ -28,7 +29,7 @@ function buildFlaw(c: CaseInputs): Flaw {
         prompt:
           "The deck reports customer LTV as contribution divided by churn, with no discounting, and uses it in an LTV/CAC of " +
           (M.ltvUndiscounted(c) / c.cac).toFixed(2) +
-          "x. Which is the flaw, and what is the corrected (discounted) LTV?",
+          "x. Identify the flaw, then quantify: by how many DOLLARS does ignoring the time value of money overstate LTV?",
         options: [
           "LTV should use revenue, not contribution",
           "LTV ignores the time value of money (no discount rate applied)",
@@ -36,15 +37,16 @@ function buildFlaw(c: CaseInputs): Flaw {
           "CAC should be excluded from the ratio",
         ],
         correctIndex: 1,
-        correctedValue: M.ltvDiscounted(c),
-        unit: "$ LTV",
-        hint: "Discounted churn-perpetuity LTV = contribution / (churn + monthly discount rate).",
+        // Overstatement = undiscounted − discounted, distinct from the ltvDisc cell.
+        correctedValue: M.ltvUndiscounted(c) - M.ltvDiscounted(c),
+        unit: "$ (LTV overstatement)",
+        hint: "Compare undiscounted LTV (m/churn) with discounted LTV (m/(churn+r)); report the gap.",
       };
     default:
       return {
         type: 2,
         prompt:
-          "The deck computes CAC payback as CAC divided by monthly revenue per account. Which is the flaw, and what is the corrected payback in months?",
+          "The deck computes CAC payback as CAC divided by monthly REVENUE per account. Identify the flaw, then quantify: by how many MONTHS does that understate the true payback?",
         options: [
           "Payback should divide by contribution per account, not revenue",
           "Payback should use annual revenue",
@@ -52,9 +54,11 @@ function buildFlaw(c: CaseInputs): Flaw {
           "Payback should be multiplied by churn",
         ],
         correctIndex: 0,
-        correctedValue: M.paybackMonths(c),
-        unit: "months",
-        hint: "Payback must recover CAC from contribution (net of cost to serve), not gross revenue.",
+        // Understatement = correct payback (contribution) − naive payback (revenue),
+        // distinct from the graded payback cell.
+        correctedValue: M.paybackMonths(c) - c.cac / M.grossRevPerAccount(c),
+        unit: "months (understated)",
+        hint: "True payback recovers CAC from contribution; the naive version uses gross revenue. Report the difference.",
       };
   }
 }
@@ -78,7 +82,9 @@ export function solve(c: CaseInputs): Solution {
     optimalDelta: dStar,
     optimalValue: valAt(dStar),
     naiveCost: valAt(dStar) - valAt(10),
-    elasticityThreshold: M.elasticityThreshold(c)!,
+    statusQuoValue: valAt(0),
+    netUplift: valAt(dStar) - valAt(0) - c.implementationCost,
+    elasticityBackSolve: M.elasticityThreshold(c) ?? c.elasticity,
     flaw: buildFlaw(c),
     scenarioTable: table,
   };

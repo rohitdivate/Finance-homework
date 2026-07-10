@@ -13,8 +13,9 @@
       "cac": 230,
       "varCost": 12,
       "grossAdds": 1800,
-      "elasticity": 0.00022500000000000002,
+      "elasticity": 0.00037000000000000005,
       "monthlyDiscount": 0.0115,
+      "implementationCost": 1225000,
       "flawType": 0,
       "fixedOpex": 483000
     },
@@ -29,13 +30,15 @@
       "ltvDiscounted": 830.8032128514059,
       "ltvCac": 3.612187881962634,
       "paybackMonths": 6.670856093198626,
-      "optimalDelta": 6,
-      "optimalValue": 47476392.204736374,
-      "naiveCost": 1725527.9516676664,
-      "elasticityThreshold": 0.0002690664432556688,
+      "optimalDelta": 4,
+      "optimalValue": 46066548.2875195,
+      "naiveCost": 5680954.75711906,
+      "statusQuoValue": 43682281.63393977,
+      "netUplift": 1159266.6535797268,
+      "elasticityBackSolve": 0.0004681724967988668,
       "flaw": {
         "type": 0,
-        "prompt": "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Which line is wrong, and what is the corrected monthly net float income per account?",
+        "prompt": "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Identify the wrong line, then quantify: by how much does the deck OVERSTATE monthly float income per account?",
         "options": [
           "Interchange is double-counted",
           "Float income ignores interest paid to customers (not netted)",
@@ -43,9 +46,9 @@
           "Variable cost to serve is overstated"
         ],
         "correctIndex": 1,
-        "correctedValue": 14.758333333333335,
-        "unit": "$ per account / month",
-        "hint": "The deck used gross float of $33.37; the correct figure nets interest paid to customers."
+        "correctedValue": 18.608333333333334,
+        "unit": "$ / account / mo (overstatement)",
+        "hint": "The deck used gross float of $33.37 instead of the netted figure; report the overstatement."
       },
       "scenarioTable": [
         {
@@ -54,23 +57,23 @@
         },
         {
           "delta": 2,
-          "value": 45816262.81564596
+          "value": 45561095.002264656
         },
         {
           "delta": 4,
-          "value": 47092907.6207893
+          "value": 46066548.2875195
         },
         {
           "delta": 6,
-          "value": 47476392.204736374
+          "value": 45231197.68944124
         },
         {
           "delta": 8,
-          "value": 46998446.98250616
+          "value": 43240445.61078119
         },
         {
           "delta": 10,
-          "value": 45750864.25306871
+          "value": 40385593.53040044
         }
       ]
     }
@@ -82,36 +85,39 @@
       "subPrice": 13,
       "depositBalance": 10800,
       "floatYield": 0.0485,
-      "interestPaid": 0.014,
+      "interestPaid": 0.016,
       "cardSpend": 1950,
       "interchangeRate": 0.0111,
       "baseChurn": 0.023,
       "cac": 255,
       "varCost": 10,
       "grossAdds": 700,
-      "elasticity": 0.00014000000000000001,
+      "elasticity": 0.000145,
       "monthlyDiscount": 0.009000000000000001,
+      "implementationCost": 1800000,
       "flawType": 2,
-      "fixedOpex": 863000
+      "fixedOpex": 835000
     },
     "solution": {
-      "netFloatPerAccount": 31.05,
+      "netFloatPerAccount": 29.25,
       "interchangePerAccount": 21.645,
-      "grossRevPerAccount": 65.695,
-      "contributionPerAccount": 55.69499999999999,
-      "breakEvenAccounts": 15495.10728072538,
+      "grossRevPerAccount": 63.894999999999996,
+      "contributionPerAccount": 53.894999999999996,
+      "breakEvenAccounts": 15493.088412654237,
       "lifetimeMonths": 43.47826086956522,
-      "ltvUndiscounted": 2421.5217391304345,
-      "ltvDiscounted": 1740.4687499999998,
-      "ltvCac": 6.8253676470588225,
-      "paybackMonths": 4.578507945057905,
+      "ltvUndiscounted": 2343.260869565217,
+      "ltvDiscounted": 1684.2187499999998,
+      "ltvCac": 6.604779411764705,
+      "paybackMonths": 4.731422209852491,
       "optimalDelta": 6,
-      "optimalValue": 38900405.36283048,
-      "naiveCost": 987115.6395203471,
-      "elasticityThreshold": 0.00016351802679927306,
+      "optimalValue": 37697241.34307727,
+      "naiveCost": 1001222.9079515785,
+      "statusQuoValue": 35764414.431910224,
+      "netUplift": 132826.91116704792,
+      "elasticityBackSolve": 0.00016859934427265332,
       "flaw": {
         "type": 2,
-        "prompt": "The deck computes CAC payback as CAC divided by monthly revenue per account. Which is the flaw, and what is the corrected payback in months?",
+        "prompt": "The deck computes CAC payback as CAC divided by monthly REVENUE per account. Identify the flaw, then quantify: by how many MONTHS does that understate the true payback?",
         "options": [
           "Payback should divide by contribution per account, not revenue",
           "Payback should use annual revenue",
@@ -119,34 +125,34 @@
           "Payback should be multiplied by churn"
         ],
         "correctIndex": 0,
-        "correctedValue": 4.578507945057905,
-        "unit": "months",
-        "hint": "Payback must recover CAC from contribution (net of cost to serve), not gross revenue."
+        "correctedValue": 0.7404996024497206,
+        "unit": "months (understated)",
+        "hint": "True payback recovers CAC from contribution; the naive version uses gross revenue. Report the difference."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 36958884.15966676
+          "value": 35764414.431910224
         },
         {
           "delta": 2,
-          "value": 38067459.7303192
+          "value": 36872276.81763926
         },
         {
           "delta": 4,
-          "value": 38718948.300520815
+          "value": 37520963.75493347
         },
         {
           "delta": 6,
-          "value": 38900405.36283048
+          "value": 37697241.34307727
         },
         {
           "delta": 8,
-          "value": 38621543.81291131
+          "value": 37411468.640302375
         },
         {
           "delta": 10,
-          "value": 37913289.723310135
+          "value": 36696018.43512569
         }
       ]
     }
@@ -154,75 +160,78 @@
   {
     "seed": 42,
     "inputs": {
-      "startAccounts": 60000,
-      "subPrice": 18,
-      "depositBalance": 10000,
-      "floatYield": 0.048,
-      "interestPaid": 0.0045000000000000005,
-      "cardSpend": 2150,
-      "interchangeRate": 0.0105,
-      "baseChurn": 0.029,
-      "cac": 315,
-      "varCost": 8.5,
-      "grossAdds": 1600,
-      "elasticity": 0.00012000000000000002,
-      "monthlyDiscount": 0.014,
-      "flawType": 2,
-      "fixedOpex": 888000
+      "startAccounts": 55000,
+      "subPrice": 13,
+      "depositBalance": 6100,
+      "floatYield": 0.044,
+      "interestPaid": 0.0165,
+      "cardSpend": 2900,
+      "interchangeRate": 0.0102,
+      "baseChurn": 0.031,
+      "cac": 290,
+      "varCost": 11.5,
+      "grossAdds": 1900,
+      "elasticity": 0.000295,
+      "monthlyDiscount": 0.0135,
+      "implementationCost": 1400000,
+      "flawType": 0,
+      "fixedOpex": 789000
     },
     "solution": {
-      "netFloatPerAccount": 36.24999999999999,
-      "interchangePerAccount": 22.575000000000003,
-      "grossRevPerAccount": 76.82499999999999,
-      "contributionPerAccount": 68.32499999999999,
-      "breakEvenAccounts": 12996.7069154775,
-      "lifetimeMonths": 34.48275862068965,
-      "ltvUndiscounted": 2356.03448275862,
-      "ltvDiscounted": 1588.9534883720926,
-      "ltvCac": 5.044296788482834,
-      "paybackMonths": 4.6103183315038425,
-      "optimalDelta": 6,
-      "optimalValue": 84739933.31207593,
-      "naiveCost": 1664725.0200452805,
-      "elasticityThreshold": 0.00014249461870398156,
+      "netFloatPerAccount": 13.979166666666664,
+      "interchangePerAccount": 29.580000000000002,
+      "grossRevPerAccount": 56.55916666666666,
+      "contributionPerAccount": 45.05916666666666,
+      "breakEvenAccounts": 17510.310517652717,
+      "lifetimeMonths": 32.25806451612903,
+      "ltvUndiscounted": 1453.521505376344,
+      "ltvDiscounted": 1012.565543071161,
+      "ltvCac": 3.491605320935038,
+      "paybackMonths": 6.435982319542824,
+      "optimalDelta": 4,
+      "optimalValue": 54403909.240482494,
+      "naiveCost": 5337593.534002706,
+      "statusQuoValue": 52222629.6245335,
+      "netUplift": 781279.6159489974,
+      "elasticityBackSolve": 0.0003729490655016278,
       "flaw": {
-        "type": 2,
-        "prompt": "The deck computes CAC payback as CAC divided by monthly revenue per account. Which is the flaw, and what is the corrected payback in months?",
+        "type": 0,
+        "prompt": "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Identify the wrong line, then quantify: by how much does the deck OVERSTATE monthly float income per account?",
         "options": [
-          "Payback should divide by contribution per account, not revenue",
-          "Payback should use annual revenue",
-          "Payback should add fixed opex per account",
-          "Payback should be multiplied by churn"
+          "Interchange is double-counted",
+          "Float income ignores interest paid to customers (not netted)",
+          "Subscription revenue is understated",
+          "Variable cost to serve is overstated"
         ],
-        "correctIndex": 0,
-        "correctedValue": 4.6103183315038425,
-        "unit": "months",
-        "hint": "Payback must recover CAC from contribution (net of cost to serve), not gross revenue."
+        "correctIndex": 1,
+        "correctedValue": 8.3875,
+        "unit": "$ / account / mo (overstatement)",
+        "hint": "The deck used gross float of $22.37 instead of the netted figure; report the overstatement."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 81207574.60756892
+          "value": 52222629.6245335
         },
         {
           "delta": 2,
-          "value": 83196464.71810304
+          "value": 53938080.18302299
         },
         {
           "delta": 4,
-          "value": 84380155.93290323
+          "value": 54403909.240482494
         },
         {
           "delta": 6,
-          "value": 84739933.31207593
+          "value": 53643612.92162618
         },
         {
           "delta": 8,
-          "value": 84289905.14227141
+          "value": 51791656.410911925
         },
         {
           "delta": 10,
-          "value": 83075208.29203065
+          "value": 49066315.70647979
         }
       ]
     }
@@ -230,40 +239,43 @@
   {
     "seed": 1000,
     "inputs": {
-      "startAccounts": 63000,
-      "subPrice": 15,
-      "depositBalance": 8300,
-      "floatYield": 0.046,
-      "interestPaid": 0.003,
-      "cardSpend": 2550,
-      "interchangeRate": 0.0109,
-      "baseChurn": 0.029,
-      "cac": 190,
-      "varCost": 5.5,
-      "grossAdds": 2000,
-      "elasticity": 0.000125,
-      "monthlyDiscount": 0.013000000000000001,
+      "startAccounts": 70000,
+      "subPrice": 24,
+      "depositBalance": 8800,
+      "floatYield": 0.0505,
+      "interestPaid": 0.0055,
+      "cardSpend": 1950,
+      "interchangeRate": 0.0106,
+      "baseChurn": 0.022,
+      "cac": 295,
+      "varCost": 10,
+      "grossAdds": 1700,
+      "elasticity": 0.00018500000000000002,
+      "monthlyDiscount": 0.0095,
+      "implementationCost": 2150000,
       "flawType": 2,
-      "fixedOpex": 1307000
+      "fixedOpex": 1049000
     },
     "solution": {
-      "netFloatPerAccount": 29.741666666666664,
-      "interchangePerAccount": 27.794999999999998,
-      "grossRevPerAccount": 72.53666666666666,
-      "contributionPerAccount": 67.03666666666666,
-      "breakEvenAccounts": 19496.79279996022,
-      "lifetimeMonths": 34.48275862068965,
-      "ltvUndiscounted": 2311.6091954022986,
-      "ltvDiscounted": 1596.1111111111109,
-      "ltvCac": 8.400584795321636,
-      "paybackMonths": 2.834269802595595,
-      "optimalDelta": 6,
-      "optimalValue": 92789529.93141004,
-      "naiveCost": 1926907.6979156584,
-      "elasticityThreshold": 0.00014677732435654288,
+      "netFloatPerAccount": 33.00000000000001,
+      "interchangePerAccount": 20.67,
+      "grossRevPerAccount": 77.67000000000002,
+      "contributionPerAccount": 67.67000000000002,
+      "breakEvenAccounts": 15501.699423673706,
+      "lifetimeMonths": 45.45454545454546,
+      "ltvUndiscounted": 3075.909090909092,
+      "ltvDiscounted": 2148.2539682539687,
+      "ltvCac": 7.282216841538877,
+      "paybackMonths": 4.3593911629968956,
+      "optimalDelta": 4,
+      "optimalValue": 106485266.42352991,
+      "naiveCost": 7384991.957163006,
+      "statusQuoValue": 103606753.46873906,
+      "netUplift": 728512.9547908455,
+      "elasticityBackSolve": 0.0002332471231774651,
       "flaw": {
         "type": 2,
-        "prompt": "The deck computes CAC payback as CAC divided by monthly revenue per account. Which is the flaw, and what is the corrected payback in months?",
+        "prompt": "The deck computes CAC payback as CAC divided by monthly REVENUE per account. Identify the flaw, then quantify: by how many MONTHS does that understate the true payback?",
         "options": [
           "Payback should divide by contribution per account, not revenue",
           "Payback should use annual revenue",
@@ -271,34 +283,34 @@
           "Payback should be multiplied by churn"
         ],
         "correctIndex": 0,
-        "correctedValue": 2.834269802595595,
-        "unit": "months",
-        "hint": "Payback must recover CAC from contribution (net of cost to serve), not gross revenue."
+        "correctedValue": 0.5612709106472118,
+        "unit": "months (understated)",
+        "hint": "True payback recovers CAC from contribution; the naive version uses gross revenue. Report the difference."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 88892879.9057848
+          "value": 103606753.46873906
         },
         {
           "delta": 2,
-          "value": 91107096.86770931
+          "value": 105867926.69128045
         },
         {
           "delta": 4,
-          "value": 92412839.04262324
+          "value": 106485266.42352991
         },
         {
           "delta": 6,
-          "value": 92789529.93141004
+          "value": 105473450.95049635
         },
         {
           "delta": 8,
-          "value": 92254879.25458527
+          "value": 102945985.0525877
         },
         {
           "delta": 10,
-          "value": 90862622.23349439
+          "value": 99100274.4663669
         }
       ]
     }
@@ -310,36 +322,39 @@
       "subPrice": 15,
       "depositBalance": 6800,
       "floatYield": 0.048,
-      "interestPaid": 0.021500000000000002,
+      "interestPaid": 0.0225,
       "cardSpend": 2300,
       "interchangeRate": 0.0117,
       "baseChurn": 0.033,
       "cac": 200,
       "varCost": 8.5,
       "grossAdds": 2000,
-      "elasticity": 0.00017,
+      "elasticity": 0.00028000000000000003,
       "monthlyDiscount": 0.012,
+      "implementationCost": 3075000,
       "flawType": 2,
-      "fixedOpex": 702000
+      "fixedOpex": 694000
     },
     "solution": {
-      "netFloatPerAccount": 15.016666666666666,
+      "netFloatPerAccount": 14.450000000000001,
       "interchangePerAccount": 26.91,
-      "grossRevPerAccount": 56.92666666666666,
-      "contributionPerAccount": 48.42666666666666,
-      "breakEvenAccounts": 14496.145374449341,
+      "grossRevPerAccount": 56.36,
+      "contributionPerAccount": 47.86,
+      "breakEvenAccounts": 14500.62682824906,
       "lifetimeMonths": 30.3030303030303,
-      "ltvUndiscounted": 1467.4747474747473,
-      "ltvDiscounted": 1076.148148148148,
-      "ltvCac": 5.38074074074074,
-      "paybackMonths": 4.1299559471365646,
-      "optimalDelta": 6,
-      "optimalValue": 62733142.5548975,
-      "naiveCost": 1667771.27751147,
-      "elasticityThreshold": 0.0002030213836101314,
+      "ltvUndiscounted": 1450.3030303030303,
+      "ltvDiscounted": 1063.5555555555557,
+      "ltvCac": 5.317777777777779,
+      "paybackMonths": 4.178854993731718,
+      "optimalDelta": 4,
+      "optimalValue": 60685428.59304927,
+      "naiveCost": 5675928.7603949085,
+      "statusQuoValue": 58395397.75213045,
+      "netUplift": -784969.1590811759,
+      "elasticityBackSolve": 0.000353024137227166,
       "flaw": {
         "type": 2,
-        "prompt": "The deck computes CAC payback as CAC divided by monthly revenue per account. Which is the flaw, and what is the corrected payback in months?",
+        "prompt": "The deck computes CAC payback as CAC divided by monthly REVENUE per account. Identify the flaw, then quantify: by how many MONTHS does that understate the true payback?",
         "options": [
           "Payback should divide by contribution per account, not revenue",
           "Payback should use annual revenue",
@@ -347,34 +362,34 @@
           "Payback should be multiplied by churn"
         ],
         "correctIndex": 0,
-        "correctedValue": 4.1299559471365646,
-        "unit": "months",
-        "hint": "Payback must recover CAC from contribution (net of cost to serve), not gross revenue."
+        "correctedValue": 0.630238953987218,
+        "unit": "months (understated)",
+        "hint": "True payback recovers CAC from contribution; the naive version uses gross revenue. Report the difference."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 59086804.46740153
+          "value": 58395397.75213045
         },
         {
           "delta": 2,
-          "value": 61135047.933935836
+          "value": 60199097.226598516
         },
         {
           "delta": 4,
-          "value": 62358881.35910493
+          "value": 60685428.59304927
         },
         {
           "delta": 6,
-          "value": 62733142.5548975
+          "value": 59878295.0785748
         },
         {
           "delta": 8,
-          "value": 62280065.46435142
+          "value": 57912839.48026958
         },
         {
           "delta": 10,
-          "value": 61065371.27738603
+          "value": 55009499.832654364
         }
       ]
     }
@@ -386,36 +401,39 @@
       "subPrice": 15,
       "depositBalance": 5300,
       "floatYield": 0.0475,
-      "interestPaid": 0.0085,
+      "interestPaid": 0.012,
       "cardSpend": 2300,
       "interchangeRate": 0.009600000000000001,
       "baseChurn": 0.027,
       "cac": 335,
       "varCost": 12,
       "grossAdds": 1000,
-      "elasticity": 0.00019,
+      "elasticity": 0.000315,
       "monthlyDiscount": 0.013000000000000001,
+      "implementationCost": 1475000,
       "flawType": 0,
-      "fixedOpex": 783000
+      "fixedOpex": 754000
     },
     "solution": {
-      "netFloatPerAccount": 17.224999999999998,
+      "netFloatPerAccount": 15.679166666666669,
       "interchangePerAccount": 22.080000000000002,
-      "grossRevPerAccount": 54.30499999999999,
-      "contributionPerAccount": 42.30499999999999,
-      "breakEvenAccounts": 18508.4505377615,
+      "grossRevPerAccount": 52.759166666666665,
+      "contributionPerAccount": 40.759166666666665,
+      "breakEvenAccounts": 18498.90617652471,
       "lifetimeMonths": 37.03703703703704,
-      "ltvUndiscounted": 1566.8518518518515,
-      "ltvDiscounted": 1057.6249999999998,
-      "ltvCac": 3.1570895522388054,
-      "paybackMonths": 7.918685734546745,
-      "optimalDelta": 6,
-      "optimalValue": 33630664.32600064,
-      "naiveCost": 1112868.086565014,
-      "elasticityThreshold": 0.0002208910498510645,
+      "ltvUndiscounted": 1509.5987654320988,
+      "ltvDiscounted": 1018.9791666666666,
+      "ltvCac": 3.041728855721393,
+      "paybackMonths": 8.219010038641615,
+      "optimalDelta": 4,
+      "optimalValue": 31703120.2045599,
+      "naiveCost": 3457330.5142516233,
+      "statusQuoValue": 30314823.72402511,
+      "netUplift": -86703.51946521178,
+      "elasticityBackSolve": 0.0003952785564438114,
       "flaw": {
         "type": 0,
-        "prompt": "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Which line is wrong, and what is the corrected monthly net float income per account?",
+        "prompt": "The board deck reports monthly float income per account by applying the gross deposit yield to the average balance. Identify the wrong line, then quantify: by how much does the deck OVERSTATE monthly float income per account?",
         "options": [
           "Interchange is double-counted",
           "Float income ignores interest paid to customers (not netted)",
@@ -423,34 +441,34 @@
           "Variable cost to serve is overstated"
         ],
         "correctIndex": 1,
-        "correctedValue": 17.224999999999998,
-        "unit": "$ per account / month",
-        "hint": "The deck used gross float of $20.98; the correct figure nets interest paid to customers."
+        "correctedValue": 5.299999999999999,
+        "unit": "$ / account / mo (overstatement)",
+        "hint": "The deck used gross float of $20.98 instead of the netted figure; report the overstatement."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 31464544.604973502
+          "value": 30314823.72402511
         },
         {
           "delta": 2,
-          "value": 32708316.1914418
+          "value": 31413655.00668495
         },
         {
           "delta": 4,
-          "value": 33436120.533928595
+          "value": 31703120.2045599
         },
         {
           "delta": 6,
-          "value": 33630664.32600064
+          "value": 31199217.8696818
         },
         {
           "delta": 8,
-          "value": 33308697.443928607
+          "value": 29996137.860138528
         },
         {
           "delta": 10,
-          "value": 32517796.239435624
+          "value": 28245789.690308277
         }
       ]
     }
@@ -462,36 +480,39 @@
       "subPrice": 19,
       "depositBalance": 7500,
       "floatYield": 0.0495,
-      "interestPaid": 0.011,
+      "interestPaid": 0.014,
       "cardSpend": 1600,
       "interchangeRate": 0.011000000000000001,
       "baseChurn": 0.023,
       "cac": 265,
       "varCost": 12,
       "grossAdds": 700,
-      "elasticity": 0.00016,
+      "elasticity": 0.00041500000000000006,
       "monthlyDiscount": 0.011,
+      "implementationCost": 425000,
       "flawType": 2,
-      "fixedOpex": 754000
+      "fixedOpex": 725000
     },
     "solution": {
-      "netFloatPerAccount": 24.062500000000004,
+      "netFloatPerAccount": 22.1875,
       "interchangePerAccount": 17.6,
-      "grossRevPerAccount": 60.66250000000001,
-      "contributionPerAccount": 48.66250000000001,
-      "breakEvenAccounts": 15494.477266889286,
+      "grossRevPerAccount": 58.7875,
+      "contributionPerAccount": 46.7875,
+      "breakEvenAccounts": 15495.59177130644,
       "lifetimeMonths": 43.47826086956522,
-      "ltvUndiscounted": 2115.760869565218,
-      "ltvDiscounted": 1431.2500000000002,
-      "ltvCac": 5.400943396226416,
-      "paybackMonths": 5.445671718469046,
-      "optimalDelta": 6,
-      "optimalValue": 34253445.47690378,
-      "naiveCost": 997153.0130298324,
-      "elasticityThreshold": 0.00018625490187637491,
+      "ltvUndiscounted": 2034.2391304347827,
+      "ltvDiscounted": 1376.1029411764705,
+      "ltvCac": 5.192841287458379,
+      "paybackMonths": 5.66390595778787,
+      "optimalDelta": 2,
+      "optimalValue": 31857798.08356479,
+      "naiveCost": 6350124.642021738,
+      "statusQuoValue": 31071252.682246096,
+      "netUplift": 361545.4013186954,
+      "elasticityBackSolve": 0.0010350989134907313,
       "flaw": {
         "type": 2,
-        "prompt": "The deck computes CAC payback as CAC divided by monthly revenue per account. Which is the flaw, and what is the corrected payback in months?",
+        "prompt": "The deck computes CAC payback as CAC divided by monthly REVENUE per account. Identify the flaw, then quantify: by how many MONTHS does that understate the true payback?",
         "options": [
           "Payback should divide by contribution per account, not revenue",
           "Payback should use annual revenue",
@@ -499,34 +520,34 @@
           "Payback should be multiplied by churn"
         ],
         "correctIndex": 0,
-        "correctedValue": 5.445671718469046,
-        "unit": "months",
-        "hint": "Payback must recover CAC from contribution (net of cost to serve), not gross revenue."
+        "correctedValue": 1.1561449541731559,
+        "unit": "months (understated)",
+        "hint": "True payback recovers CAC from contribution; the naive version uses gross revenue. Report the difference."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 32316427.11514402
+          "value": 31071252.682246096
         },
         {
           "delta": 2,
-          "value": 33426230.957469743
+          "value": 31857798.08356479
         },
         {
           "delta": 4,
-          "value": 34076715.531969085
+          "value": 31547631.48245348
         },
         {
           "delta": 6,
-          "value": 34253445.47690378
+          "value": 30232159.188732147
         },
         {
           "delta": 8,
-          "value": 33968054.729261406
+          "value": 28124963.28770689
         },
         {
           "delta": 10,
-          "value": 33256292.46387395
+          "value": 25507673.441543054
         }
       ]
     }
@@ -538,36 +559,39 @@
       "subPrice": 18,
       "depositBalance": 8400,
       "floatYield": 0.048,
-      "interestPaid": 0.003,
+      "interestPaid": 0.0075,
       "cardSpend": 1650,
       "interchangeRate": 0.0123,
       "baseChurn": 0.028,
       "cac": 275,
       "varCost": 9.5,
       "grossAdds": 1100,
-      "elasticity": 0.000135,
+      "elasticity": 0.00022500000000000002,
       "monthlyDiscount": 0.0145,
+      "implementationCost": 2150000,
       "flawType": 1,
-      "fixedOpex": 633000
+      "fixedOpex": 600000
     },
     "solution": {
-      "netFloatPerAccount": 31.5,
+      "netFloatPerAccount": 28.349999999999998,
       "interchangePerAccount": 20.295,
-      "grossRevPerAccount": 69.795,
-      "contributionPerAccount": 60.295,
-      "breakEvenAccounts": 10498.382950493407,
+      "grossRevPerAccount": 66.645,
+      "contributionPerAccount": 57.144999999999996,
+      "breakEvenAccounts": 10499.606264765072,
       "lifetimeMonths": 35.714285714285715,
-      "ltvUndiscounted": 2153.3928571428573,
-      "ltvDiscounted": 1418.7058823529412,
-      "ltvCac": 5.158930481283423,
-      "paybackMonths": 4.5609088647483205,
-      "optimalDelta": 6,
-      "optimalValue": 53512664.67656314,
-      "naiveCost": 1207876.5664785802,
-      "elasticityThreshold": 0.0001594297367031245,
+      "ltvUndiscounted": 2040.8928571428569,
+      "ltvDiscounted": 1344.5882352941176,
+      "ltvCac": 4.889411764705882,
+      "paybackMonths": 4.8123195380173245,
+      "optimalDelta": 4,
+      "optimalValue": 49956506.73914653,
+      "naiveCost": 3926201.9478781596,
+      "statusQuoValue": 48346373.14077859,
+      "netUplift": -539866.4016320631,
+      "elasticityBackSolve": 0.0002870764687557866,
       "flaw": {
         "type": 1,
-        "prompt": "The deck reports customer LTV as contribution divided by churn, with no discounting, and uses it in an LTV/CAC of 7.83x. Which is the flaw, and what is the corrected (discounted) LTV?",
+        "prompt": "The deck reports customer LTV as contribution divided by churn, with no discounting, and uses it in an LTV/CAC of 7.42x. Identify the flaw, then quantify: by how many DOLLARS does ignoring the time value of money overstate LTV?",
         "options": [
           "LTV should use revenue, not contribution",
           "LTV ignores the time value of money (no discount rate applied)",
@@ -575,34 +599,34 @@
           "CAC should be excluded from the ratio"
         ],
         "correctIndex": 1,
-        "correctedValue": 1418.7058823529412,
-        "unit": "$ LTV",
-        "hint": "Discounted churn-perpetuity LTV = contribution / (churn + monthly discount rate)."
+        "correctedValue": 696.3046218487393,
+        "unit": "$ (LTV overstatement)",
+        "hint": "Compare undiscounted LTV (m/churn) with discounted LTV (m/(churn+r)); report the gap."
       },
       "scenarioTable": [
         {
           "delta": 0,
-          "value": 51011367.02289344
+          "value": 48346373.14077859
         },
         {
           "delta": 2,
-          "value": 52426695.84163332
+          "value": 49601598.99865851
         },
         {
           "delta": 4,
-          "value": 53265417.0646357
+          "value": 49956506.73914653
         },
         {
           "delta": 6,
-          "value": 53512664.67656314
+          "value": 49421611.400814295
         },
         {
           "delta": 8,
-          "value": 53180209.08663113
+          "value": 48070933.44808498
         },
         {
           "delta": 10,
-          "value": 52304788.110084556
+          "value": 46030304.79126837
         }
       ]
     }
