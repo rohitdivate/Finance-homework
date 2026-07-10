@@ -7,6 +7,10 @@ import { FormulaCell, InputsPanel, Calculator, ScenarioModeler } from "@/compone
 import { Button, Logo } from "@/components/site";
 import { cn } from "@/lib/utils";
 import { tryEval } from "@/lib/formula";
+import { generateCase } from "@/lib/engine/case";
+import { grade } from "@/lib/engine/grade";
+import type { Answers } from "@/lib/engine/types";
+import { saveWork, saveResult, loadSession } from "@/lib/demo";
 
 type Maps = Record<string, string>;
 
@@ -24,6 +28,8 @@ export default function ExamRunner({
   initialFormulas,
   initialScratch,
   initialJudgment,
+  clientMode = false,
+  seed,
 }: {
   clientCase: ClientCase;
   deadlineISO: string;
@@ -32,6 +38,9 @@ export default function ExamRunner({
   initialFormulas: Maps;
   initialScratch: string;
   initialJudgment: string;
+  /** No-database demo: persist to sessionStorage and grade in the browser. */
+  clientMode?: boolean;
+  seed?: number;
 }) {
   // Resume: if the candidate already has progress, skip the preflight gate (and
   // don't re-trigger fullscreen) so a refresh/crash doesn't dump them out.
@@ -91,6 +100,11 @@ export default function ExamRunner({
   const doSave = useCallback(
     async (currentPart: number) => {
       setSaveState("saving");
+      if (clientMode) {
+        saveWork({ formulas, scratch, judgment, currentPart });
+        setSaveState("saved");
+        return;
+      }
       try {
         await fetch("/api/save", {
           method: "POST",
@@ -102,7 +116,7 @@ export default function ExamRunner({
         setSaveState("error");
       }
     },
-    [buildPayload],
+    [buildPayload, clientMode, formulas, scratch, judgment],
   );
 
   useEffect(() => {
@@ -120,6 +134,25 @@ export default function ExamRunner({
       if (submitting) return;
       setSubmitting(true);
       submittedRef.current = true; // suppress the beforeunload guard on intentional submit
+      void auto;
+      if (clientMode && seed != null) {
+        // No-database demo: grade in the browser and stash the result.
+        try {
+          const inputs = generateCase(seed);
+          const result = grade(inputs, valuesOf() as Answers);
+          saveResult({
+            name: loadSession()?.name ?? "",
+            autoScore: result.total,
+            bonus: result.bonus,
+            parts: result.parts,
+            cells: result.cells,
+          });
+        } catch {
+          /* fall through to the results screen even if grading hiccups */
+        }
+        window.location.href = "/done";
+        return;
+      }
       try {
         await fetch("/api/submit", {
           method: "POST",
@@ -130,9 +163,8 @@ export default function ExamRunner({
         /* submit is idempotent; the server also enforces the deadline */
       }
       window.location.href = "/done";
-      void auto;
     },
-    [buildPayload, submitting],
+    [buildPayload, submitting, clientMode, seed, valuesOf],
   );
 
   const announcedRef = useRef<Set<number>>(new Set());

@@ -1,35 +1,54 @@
-import { redirect } from "next/navigation";
-import { loadSubmission } from "@/lib/auth-helpers";
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { generateCase } from "@/lib/engine/case";
-import { buildClientCase } from "@/lib/exam";
-import { msUntil } from "@/lib/utils";
+import { buildClientCase, type ClientCase } from "@/lib/exam";
 import ExamRunner from "@/components/exam/runner";
+import { loadSession, loadWork } from "@/lib/demo";
 
-export const dynamic = "force-dynamic";
+interface Ready {
+  clientCase: ClientCase;
+  deadlineISO: string;
+  seed: number;
+  remainingMs: number;
+  work: ReturnType<typeof loadWork>;
+}
 
-export default async function ExamPage() {
-  const submission = await loadSubmission();
-  if (!submission) redirect("/apply");
-  if (submission.status === "SUBMITTED") redirect("/done");
+export default function ExamPage() {
+  const router = useRouter();
+  const [ready, setReady] = useState<Ready | null>(null);
 
-  const inputs = generateCase(Number(submission.seed));
-  const clientCase = buildClientCase(inputs);
+  useEffect(() => {
+    const s = loadSession();
+    if (!s) {
+      router.replace("/apply");
+      return;
+    }
+    const inputs = generateCase(s.seed);
+    setReady({
+      clientCase: buildClientCase(inputs),
+      deadlineISO: new Date(s.deadlineAt).toISOString(),
+      seed: s.seed,
+      remainingMs: Math.max(0, s.deadlineAt - Date.now()),
+      work: loadWork(),
+    });
+  }, [router]);
 
-  const answers = (submission.answers as Record<string, unknown>) ?? {};
-  const formulas = (answers.formulas as Record<string, string>) ?? {};
-  const scratch = ((answers.scratch as Record<string, string>) ?? {}).notes ?? "";
+  if (!ready) return <div className="min-h-screen bg-paper" aria-busy />;
 
-  const initialRemainingMs = msUntil(submission.deadlineAt);
-
+  const w = ready.work ?? { formulas: {}, scratch: "", judgment: "", currentPart: 1 };
   return (
     <ExamRunner
-      clientCase={clientCase}
-      deadlineISO={submission.deadlineAt.toISOString()}
-      initialRemainingMs={initialRemainingMs}
-      initialPart={submission.currentPart}
-      initialFormulas={formulas}
-      initialScratch={scratch}
-      initialJudgment={submission.judgmentText ?? ""}
+      clientMode
+      seed={ready.seed}
+      clientCase={ready.clientCase}
+      deadlineISO={ready.deadlineISO}
+      initialRemainingMs={ready.remainingMs}
+      initialPart={w.currentPart ?? 1}
+      initialFormulas={w.formulas ?? {}}
+      initialScratch={w.scratch ?? ""}
+      initialJudgment={w.judgment ?? ""}
     />
   );
 }
